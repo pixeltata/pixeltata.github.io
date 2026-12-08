@@ -166,7 +166,40 @@ const P=[
 ['for i in range(3):',null,null,"Repite 3 veces.","Répète 3 fois.","Repeats 3 times."],
 ['    tareas.append(input("Tarea: "))','    taches.append(input("Tache: "))','    tasks.append(input("Task: "))',"Pregunta una tarea y la añade a la lista.","Demande une tâche et l'ajoute à la liste.","Asks for a task and adds it to the list."],
 ['for t in tareas:','for t in taches:','for t in tasks:',"Recorre la lista, una tarea cada vez.","Parcourt la liste, une tâche à la fois.","Goes through the list, one task at a time."],
-['    print("-", t)',null,null,"Enseña cada tarea con un guion delante.","Affiche chaque tâche avec un tiret devant.","Shows each task with a dash in front."]]}
+['    print("-", t)',null,null,"Enseña cada tarea con un guion delante.","Affiche chaque tâche avec un tiret devant.","Shows each task with a dash in front."]]},
+{n:["Función: tu primera función","Fonction : ta première fonction","Function: your first function"],ent:["","",""],l:[
+['def saludar(nombre):','def saluer(nom):','def greet(name):',"def crea una función: un trozo de programa con nombre que puedes usar muchas veces. Entre paréntesis, el dato que recibe. Acaba en dos puntos.","def crée une fonction : un morceau de programme avec un nom, que tu peux utiliser plusieurs fois. Entre parenthèses, la donnée qu'elle reçoit. Finit par deux-points.","def creates a function: a named piece of program you can use many times. In brackets, the data it receives. Ends with a colon."],
+['    print("Hola", nombre)','    print("Salut", nom)','    print("Hello", name)',"Lo que hace la función. Va con 4 espacios delante.","Ce que fait la fonction. Avec 4 espaces devant.","What the function does. It has 4 spaces in front."],
+['saludar("Ana")','saluer("Ana")','greet("Ana")',"Usa la función con «Ana».","Utilise la fonction avec « Ana ».","Uses the function with 'Ana'."],
+['saludar("Luis")','saluer("Luis")','greet("Luis")',"La usa otra vez con otro nombre, sin repetir el código.","L'utilise encore avec un autre nom, sans réécrire le code.","Uses it again with another name, without rewriting the code."]]},
+{n:["Función: devolver con return","Fonction : renvoyer avec return","Function: give back with return"],ent:["","",""],l:[
+['def doble(n):','def double(n):','def double(n):',"Una función que recibe un número.","Une fonction qui reçoit un nombre.","A function that receives a number."],
+['    return n * 2',null,null,"return devuelve el resultado a quien la usó.","return renvoie le résultat à celui qui l'a utilisée.","return gives the result back to whoever used it."],
+['x = doble(5)','x = double(5)','x = double(5)',"Guarda en x lo que devuelve: 10.","Range dans x ce qu'elle renvoie : 10.","Stores in x what it gives back: 10."],
+['print(x)',null,null,"Enseña el resultado.","Affiche le résultat.","Shows the result."]]},
+{n:["Función con dos datos","Fonction avec deux données","Function with two inputs"],ent:["4\n5","4\n5","4\n5"],l:[
+['def area(ancho, alto):','def aire(largeur, hauteur):','def area(width, height):',"La función recibe dos datos, separados por una coma.","La fonction reçoit deux données, séparées par une virgule.","The function receives two values, separated by a comma."],
+['    return ancho * alto','    return largeur * hauteur','    return width * height',"Devuelve el ancho por el alto.","Renvoie la largeur fois la hauteur.","Gives back width times height."],
+['a = int(input("Ancho: "))','a = int(input("Largeur: "))','a = int(input("Width: "))',"Pregunta el ancho.","Demande la largeur.","Asks for the width."],
+['b = int(input("Alto: "))','b = int(input("Hauteur: "))','b = int(input("Height: "))',"Pregunta el alto.","Demande la hauteur.","Asks for the height."],
+['print("Area:", area(a, b))','print("Aire:", aire(a, b))','print("Area:", area(a, b))',"Usa la función dentro del print.","Utilise la fonction dans le print.","Uses the function inside print."]]},
+{n:["Lista: posiciones y añadir","Liste : positions et ajouter","List: positions and adding"],ent:["","",""],l:[
+['frutas = ["manzana", "pera", "uva"]','fruits = ["pomme", "poire", "raisin"]','fruits = ["apple", "pear", "grape"]',"Una lista va entre corchetes [ ] y cada cosa separada por coma.","Une liste va entre crochets [ ] et chaque élément est séparé par une virgule.","A list goes in square brackets [ ], each item separated by a comma."],
+['print(frutas[0])','print(fruits[0])','print(fruits[0])',"[0] es la primera posición: en Python se empieza a contar en 0.","[0] est la première position : en Python on compte à partir de 0.","[0] is the first position: Python starts counting at 0."],
+['print(len(frutas))','print(len(fruits))','print(len(fruits))',"len() dice cuántas cosas hay en la lista.","len() dit combien d'éléments il y a dans la liste.","len() tells how many items are in the list."],
+['frutas.append("kiwi")','fruits.append("kiwi")','fruits.append("kiwi")',"append() añade una cosa al final.","append() ajoute un élément à la fin.","append() adds an item at the end."],
+['print(frutas)','print(fruits)','print(fruits)',"Enseña la lista entera.","Affiche toute la liste.","Shows the whole list."]]},
+{n:["Lista: ordenar y quitar","Liste : trier et enlever","List: sort and remove"],ent:["","",""],l:[
+['numeros = [5, 2, 9, 1]','nombres = [5, 2, 9, 1]','numbers = [5, 2, 9, 1]',"Una lista de números (sin comillas).","Une liste de nombres (sans guillemets).","A list of numbers (no quotes)."],
+['numeros.sort()','nombres.sort()','numbers.sort()',"sort() los ordena de menor a mayor.","sort() les trie du plus petit au plus grand.","sort() orders them from smallest to biggest."],
+['print(numeros)','print(nombres)','print(numbers)',"Enseña la lista ordenada.","Affiche la liste triée.","Shows the sorted list."],
+['numeros.remove(9)','nombres.remove(9)','numbers.remove(9)',"remove() quita ese número de la lista.","remove() enlève ce nombre de la liste.","remove() takes that number out of the list."],
+['print("Mayor:", max(numeros))','print("Plus grand:", max(nombres))','print("Biggest:", max(numbers))',"max() da el más grande que queda.","max() donne le plus grand qui reste.","max() gives the biggest one left."]]},
+{n:["Lista + función: la media","Liste + fonction : la moyenne","List + function: the average"],ent:["","",""],l:[
+['def media(lista):','def moyenne(liste):','def average(items):',"Una función que recibe una lista entera.","Une fonction qui reçoit une liste entière.","A function that receives a whole list."],
+['    return sum(lista) / len(lista)','    return sum(liste) / len(liste)','    return sum(items) / len(items)',"sum() lo suma todo; / divide entre cuántos hay.","sum() additionne tout ; / divise par le nombre d'éléments.","sum() adds everything; / divides by how many there are."],
+['notas = [12, 15, 9]','notes = [12, 15, 9]','grades = [12, 15, 9]',"Tres notas en una lista.","Trois notes dans une liste.","Three grades in a list."],
+['print("Media:", media(notas))','print("Moyenne:", moyenne(notes))','print("Average:", average(grades))',"Usa la función con la lista y enseña la media: 12.0","Utilise la fonction avec la liste et affiche la moyenne : 12.0","Uses the function with the list and shows the average: 12.0"]]}
 ];
 
 const T={
