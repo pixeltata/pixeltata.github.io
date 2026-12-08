@@ -338,7 +338,7 @@ $('teclado').addEventListener('change',e=>{cfg.kb=e.target.value;guarda(K+'-cfg'
 
 // ===== RANKING =====
 // Para compartirlo con todos: pon aqui el ID del proyecto de Firebase (Firestore). Vacio = solo este ordenador.
-const FIREBASE_PROYECTO='';
+const FIREBASE_PROYECTO='escribe-python';
 const FS=()=>`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROYECTO}/databases/(default)/documents`;
 let ultimo=null;
 const fmt2=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');};
