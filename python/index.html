@@ -97,6 +97,17 @@ kbd{font:600 14px "Red Hat Mono",monospace;border:1px solid var(--linea);border-
 .salida{margin-top:12px;background:#0f1626;color:#e3e8f2;border-radius:12px;padding:14px 16px;min-height:60px;white-space:pre-wrap;font:15px/1.6 "Red Hat Mono",monospace;display:none}
 .salida.ver{display:block}
 .nota{color:var(--soft);font-size:15px;margin-top:10px}
+.rank{margin-top:18px;border-top:1px solid var(--linea);padding-top:14px}
+.rank h3{font:700 20px "Red Hat Display",sans-serif;margin:0 0 10px}
+.rform{display:flex;gap:10px;flex-wrap:wrap}
+.rform input{flex:1;min-width:160px;font:16px "Red Hat Text",sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--linea);background:var(--bg);color:var(--ink);min-height:44px}
+#rLista{margin:10px 0 0;padding:0;list-style:none;counter-reset:r}
+#rLista li{counter-increment:r;display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;font-variant-numeric:tabular-nums}
+#rLista li:nth-child(odd){background:var(--bg)}
+#rLista li::before{content:counter(r);font-weight:700;width:1.6em;color:var(--soft)}
+#rLista li.yo{outline:2px solid var(--ok)}
+#rLista .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rLista .f{color:var(--soft);font-size:14px}
 </style>
   <section class="fin" id="fin">
     <h2 id="tFin"></h2>
@@ -110,6 +121,12 @@ kbd{font:600 14px "Red Hat Mono",monospace;border:1px solid var(--linea);border-
     </div>
     <div class="salida" id="salida"></div>
     <p class="nota" id="nota"></p>
+    <div class="rank" id="rank">
+      <h3 id="rTit"></h3>
+      <div class="rform"><input id="apodo" maxlength="20" autocomplete="nickname"><button class="btn1" id="rGuardar"></button></div>
+      <p class="nota" id="rAviso"></p>
+      <ol id="rLista"></ol>
+    </div>
   </section>
 </main>
 
@@ -203,9 +220,9 @@ const P=[
 ];
 
 const T={
-es:{h1:"Escribe Python",idioma:"Idioma",teclado:"Teclado",sub:"Elige un ejercicio y escribe encima del texto gris. Lo bien escrito se pone verde; si fallas, se marca en rojo. Repite para bajar tu tiempo y que las manos se lo aprendan.",pulsa:"Pulsa en la hoja para empezar a escribir",linea:(a,b)=>`Línea ${a} de ${b}: qué hace`,toca:"Ahora toca",salto:"salto de línea",espacio:"un espacio",mal:e=>`Está mal: aquí va ${e}. Borra la letra roja con la tecla Borrar (←) y escríbela bien.`,unEsp:"un espacio",unSalto:"un salto de línea (Enter)",fallo:"fallo",fallos:"fallos",record:"récord",fin:"¡Programa terminado!",repite:"Repítelo para bajar tu tiempo: así las manos lo aprenden solas. También puedes ver qué hace.",resumen:(t,f,v)=>`Tiempo: <b>${t}</b> · Fallos: <b>${f}</b> · Velocidad: <b>${v}</b> letras por minuto`,nuevo:"¡Nuevo récord!",recAnt:"Récord",nada:"Muy bien, no queda nada por escribir.",resp:"Respuestas (lo que contestarías cuando el programa pregunte, una por línea)",ver:"▶ Ver qué hace",copiar:"Copiar para el Bloc de notas",otra:"Escribirlo otra vez",cargando:"Cargando Python… (la primera vez tarda unos segundos)",noPy:"No se ha podido cargar Python. Recarga la página.",vacio:"(no ha mostrado nada)",falta:"Falta una respuesta: escríbela en el cuadro «Respuestas».",hay:"(En la carpeta de práctica ahora hay: ",notaPC:"Aquí se crea en una carpeta de práctica de la página. En tu PC se creará de verdad, al lado del archivo .py.",copiado:"Copiado. Pégalo en el Bloc de notas y guárdalo como .py (Tipo: Todos los archivos, Codificación: UTF-8). La última línea es para que la ventana no se cierre sola.",selec:"Selecciona el texto de arriba y pulsa Ctrl+C.",salir:"Pulsa Enter para salir",letras:"letras",aria:"Programas"},
-fr:{h1:"Tape du Python",idioma:"Langue",teclado:"Clavier",sub:"Choisis un exercice et tape par-dessus le texte gris. Ce qui est bien tapé devient vert ; si tu te trompes, c'est marqué en rouge. Recommence pour battre ton temps et que tes mains l'apprennent.",pulsa:"Clique sur la feuille pour commencer à taper",linea:(a,b)=>`Ligne ${a} sur ${b} : ce qu'elle fait`,toca:"À taper maintenant",salto:"retour à la ligne",espacio:"un espace",mal:e=>`Erreur : ici il faut ${e}. Efface la lettre rouge avec la touche Retour (←) et retape-la.`,unEsp:"un espace",unSalto:"un retour à la ligne (Entrée)",fallo:"erreur",fallos:"erreurs",record:"record",fin:"Programme terminé !",repite:"Recommence pour battre ton temps : tes mains vont l'apprendre toutes seules. Tu peux aussi voir ce qu'il fait.",resumen:(t,f,v)=>`Temps : <b>${t}</b> · Erreurs : <b>${f}</b> · Vitesse : <b>${v}</b> caractères par minute`,nuevo:"Nouveau record !",recAnt:"Record",nada:"Bravo, il ne reste plus rien à taper.",resp:"Réponses (ce que tu répondrais quand le programme pose une question, une par ligne)",ver:"▶ Voir ce qu'il fait",copiar:"Copier pour le Bloc-notes",otra:"Recommencer",cargando:"Chargement de Python… (la première fois prend quelques secondes)",noPy:"Impossible de charger Python. Recharge la page.",vacio:"(rien n'a été affiché)",falta:"Il manque une réponse : écris-la dans la case « Réponses ».",hay:"(Dans le dossier d'essai, il y a maintenant : ",notaPC:"Ici, c'est créé dans un dossier d'essai de la page. Sur ton PC, ce sera créé pour de vrai, à côté du fichier .py.",copiado:"Copié. Colle-le dans le Bloc-notes et enregistre-le en .py (Type : Tous les fichiers, Encodage : UTF-8). La dernière ligne empêche la fenêtre de se fermer toute seule.",selec:"Sélectionne le texte ci-dessus et appuie sur Ctrl+C.",salir:"Appuie sur Entree pour quitter",letras:"caractères",aria:"Programmes"},
-en:{h1:"Type Python",idioma:"Language",teclado:"Keyboard",sub:"Pick an exercise and type over the grey text. Correct letters turn green; mistakes are marked in red. Repeat to beat your time and train your hands.",pulsa:"Click on the sheet to start typing",linea:(a,b)=>`Line ${a} of ${b}: what it does`,toca:"Next key",salto:"new line",espacio:"a space",mal:e=>`Wrong: this should be ${e}. Delete the red letter with Backspace (←) and type it again.`,unEsp:"a space",unSalto:"a new line (Enter)",fallo:"mistake",fallos:"mistakes",record:"best",fin:"Program finished!",repite:"Repeat it to beat your time: your hands will learn it on their own. You can also see what it does.",resumen:(t,f,v)=>`Time: <b>${t}</b> · Mistakes: <b>${f}</b> · Speed: <b>${v}</b> characters per minute`,nuevo:"New best!",recAnt:"Best",nada:"Well done, nothing left to type.",resp:"Answers (what you'd reply when the program asks, one per line)",ver:"▶ See what it does",copiar:"Copy for Notepad",otra:"Type it again",cargando:"Loading Python… (the first time takes a few seconds)",noPy:"Couldn't load Python. Reload the page.",vacio:"(nothing was shown)",falta:"An answer is missing: type it in the 'Answers' box.",hay:"(The practice folder now contains: ",notaPC:"Here it's created in a practice folder inside the page. On your PC it will really be created, next to the .py file.",copiado:"Copied. Paste it into Notepad and save it as .py (Save as type: All files, Encoding: UTF-8). The last line stops the window from closing by itself.",selec:"Select the text above and press Ctrl+C.",salir:"Press Enter to exit",letras:"characters",aria:"Programs"}};
+es:{h1:"Escribe Python",idioma:"Idioma",teclado:"Teclado",sub:"Elige un ejercicio y escribe encima del texto gris. Lo bien escrito se pone verde; si fallas, se marca en rojo. Repite para bajar tu tiempo y que las manos se lo aprendan.",pulsa:"Pulsa en la hoja para empezar a escribir",linea:(a,b)=>`Línea ${a} de ${b}: qué hace`,toca:"Ahora toca",salto:"salto de línea",espacio:"un espacio",mal:e=>`Está mal: aquí va ${e}. Borra la letra roja con la tecla Borrar (←) y escríbela bien.`,unEsp:"un espacio",unSalto:"un salto de línea (Enter)",fallo:"fallo",fallos:"fallos",record:"récord",fin:"¡Programa terminado!",repite:"Repítelo para bajar tu tiempo: así las manos lo aprenden solas. También puedes ver qué hace.",resumen:(t,f,v)=>`Tiempo: <b>${t}</b> · Fallos: <b>${f}</b> · Velocidad: <b>${v}</b> letras por minuto`,nuevo:"¡Nuevo récord!",recAnt:"Récord",nada:"Muy bien, no queda nada por escribir.",resp:"Respuestas (lo que contestarías cuando el programa pregunte, una por línea)",ver:"▶ Ver qué hace",copiar:"Copiar para el Bloc de notas",otra:"Escribirlo otra vez",cargando:"Cargando Python… (la primera vez tarda unos segundos)",noPy:"No se ha podido cargar Python. Recarga la página.",vacio:"(no ha mostrado nada)",falta:"Falta una respuesta: escríbela en el cuadro «Respuestas».",hay:"(En la carpeta de práctica ahora hay: ",notaPC:"Aquí se crea en una carpeta de práctica de la página. En tu PC se creará de verdad, al lado del archivo .py.",copiado:"Copiado. Pégalo en el Bloc de notas y guárdalo como .py (Tipo: Todos los archivos, Codificación: UTF-8). La última línea es para que la ventana no se cierre sola.",selec:"Selecciona el texto de arriba y pulsa Ctrl+C.",salir:"Pulsa Enter para salir",letras:"letras",aria:"Programas",rTit:"🏆 Ranking de este ejercicio",apodo:"Tu apodo",rGuardar:"Guardar mi tiempo",rVacio:"Todavía no hay nadie. ¡Sé el primero!",rCarga:"Cargando ranking…",rError:"No se ha podido conectar con el ranking.",rOk:"¡Guardado!",rFalta:"Escribe tu apodo primero.",rYa:"Este tiempo ya está guardado.",rLocal:"De momento el ranking solo se guarda en este ordenador. Pronto será compartido con todos.",rFallos:f=>f+(f===1?" fallo":" fallos")},
+fr:{h1:"Tape du Python",idioma:"Langue",teclado:"Clavier",sub:"Choisis un exercice et tape par-dessus le texte gris. Ce qui est bien tapé devient vert ; si tu te trompes, c'est marqué en rouge. Recommence pour battre ton temps et que tes mains l'apprennent.",pulsa:"Clique sur la feuille pour commencer à taper",linea:(a,b)=>`Ligne ${a} sur ${b} : ce qu'elle fait`,toca:"À taper maintenant",salto:"retour à la ligne",espacio:"un espace",mal:e=>`Erreur : ici il faut ${e}. Efface la lettre rouge avec la touche Retour (←) et retape-la.`,unEsp:"un espace",unSalto:"un retour à la ligne (Entrée)",fallo:"erreur",fallos:"erreurs",record:"record",fin:"Programme terminé !",repite:"Recommence pour battre ton temps : tes mains vont l'apprendre toutes seules. Tu peux aussi voir ce qu'il fait.",resumen:(t,f,v)=>`Temps : <b>${t}</b> · Erreurs : <b>${f}</b> · Vitesse : <b>${v}</b> caractères par minute`,nuevo:"Nouveau record !",recAnt:"Record",nada:"Bravo, il ne reste plus rien à taper.",resp:"Réponses (ce que tu répondrais quand le programme pose une question, une par ligne)",ver:"▶ Voir ce qu'il fait",copiar:"Copier pour le Bloc-notes",otra:"Recommencer",cargando:"Chargement de Python… (la première fois prend quelques secondes)",noPy:"Impossible de charger Python. Recharge la page.",vacio:"(rien n'a été affiché)",falta:"Il manque une réponse : écris-la dans la case « Réponses ».",hay:"(Dans le dossier d'essai, il y a maintenant : ",notaPC:"Ici, c'est créé dans un dossier d'essai de la page. Sur ton PC, ce sera créé pour de vrai, à côté du fichier .py.",copiado:"Copié. Colle-le dans le Bloc-notes et enregistre-le en .py (Type : Tous les fichiers, Encodage : UTF-8). La dernière ligne empêche la fenêtre de se fermer toute seule.",selec:"Sélectionne le texte ci-dessus et appuie sur Ctrl+C.",salir:"Appuie sur Entree pour quitter",letras:"caractères",aria:"Programmes",rTit:"🏆 Classement de cet exercice",apodo:"Ton pseudo",rGuardar:"Enregistrer mon temps",rVacio:"Personne pour l'instant. Sois le premier !",rCarga:"Chargement du classement…",rError:"Impossible de se connecter au classement.",rOk:"Enregistré !",rFalta:"Écris d'abord ton pseudo.",rYa:"Ce temps est déjà enregistré.",rLocal:"Pour l'instant le classement est seulement sur cet ordinateur. Bientôt il sera partagé avec tout le monde.",rFallos:f=>f+(f===1?" erreur":" erreurs")},
+en:{h1:"Type Python",idioma:"Language",teclado:"Keyboard",sub:"Pick an exercise and type over the grey text. Correct letters turn green; mistakes are marked in red. Repeat to beat your time and train your hands.",pulsa:"Click on the sheet to start typing",linea:(a,b)=>`Line ${a} of ${b}: what it does`,toca:"Next key",salto:"new line",espacio:"a space",mal:e=>`Wrong: this should be ${e}. Delete the red letter with Backspace (←) and type it again.`,unEsp:"a space",unSalto:"a new line (Enter)",fallo:"mistake",fallos:"mistakes",record:"best",fin:"Program finished!",repite:"Repeat it to beat your time: your hands will learn it on their own. You can also see what it does.",resumen:(t,f,v)=>`Time: <b>${t}</b> · Mistakes: <b>${f}</b> · Speed: <b>${v}</b> characters per minute`,nuevo:"New best!",recAnt:"Best",nada:"Well done, nothing left to type.",resp:"Answers (what you'd reply when the program asks, one per line)",ver:"▶ See what it does",copiar:"Copy for Notepad",otra:"Type it again",cargando:"Loading Python… (the first time takes a few seconds)",noPy:"Couldn't load Python. Reload the page.",vacio:"(nothing was shown)",falta:"An answer is missing: type it in the 'Answers' box.",hay:"(The practice folder now contains: ",notaPC:"Here it's created in a practice folder inside the page. On your PC it will really be created, next to the .py file.",copiado:"Copied. Paste it into Notepad and save it as .py (Save as type: All files, Encoding: UTF-8). The last line stops the window from closing by itself.",selec:"Select the text above and press Ctrl+C.",salir:"Press Enter to exit",letras:"characters",aria:"Programs",rTit:"🏆 Ranking for this exercise",apodo:"Your nickname",rGuardar:"Save my time",rVacio:"Nobody yet. Be the first!",rCarga:"Loading ranking…",rError:"Couldn't connect to the ranking.",rOk:"Saved!",rFalta:"Type your nickname first.",rYa:"This time is already saved.",rLocal:"For now the ranking is only saved on this computer. Soon it will be shared with everyone.",rFallos:f=>f+(f===1?" mistake":" mistakes")}};
 
 const k=(...x)=>x.map(y=>`<kbd>${y}</kbd>`).join(' + ');
 const TECLAS={
@@ -232,7 +249,7 @@ function textos(){
  const t=L();document.documentElement.lang=cfg.lang;
  $('h1').textContent=t.h1;document.title=t.h1;$('tIdioma').textContent=t.idioma;$('tTeclado').textContent=t.teclado;$('sub').textContent=t.sub;$('pulsa').textContent=t.pulsa;
  $('tFin').textContent=t.fin;$('tRepite').textContent=t.repite;$('respL').textContent=t.resp;$('ejecutar').textContent=t.ver;$('copiar').textContent=t.copiar;$('otra').textContent=t.otra;
- $('progs').setAttribute('aria-label',t.aria);$('idioma').value=cfg.lang;$('teclado').value=cfg.kb;
+ $('progs').setAttribute('aria-label',t.aria);$('rTit').textContent=t.rTit;$('apodo').placeholder=t.apodo;$('rGuardar').textContent=t.rGuardar;$('idioma').value=cfg.lang;$('teclado').value=cfg.kb;
 }
 function marcador(){const t=L();const ms=t0?((tfin||Date.now())-t0):0;const m=mejores[clave()];$('cuenta').textContent=`⏱ ${fmt(ms)}  ·  ${fallos} ${fallos===1?t.fallo:t.fallos}${m?'  ·  '+t.record+' '+fmt(m):''}`;}
 function lista(){$('progs').innerHTML=P.map((p,i)=>`<button data-p="${i}" class="${i===ip?'on':''} ${hechos[cfg.lang+'-'+i]?'hecho':''}">${i+1}. ${esc(p.n[li()])}</button>`).join('');}
@@ -274,7 +291,7 @@ function tecla(c){
   if(rec){mejores[c2]=ms;guarda(K+'-t',mejores);}
   const v=Math.round(objetivo.length/(ms/60000));
   $('resumen').innerHTML=t.resumen(fmt(ms),fallos,v)+(rec?' · <b>'+t.nuevo+'</b>':' · '+t.recAnt+': <b>'+fmt(mejores[c2])+'</b>');
-  marcador();hechos[c2]=1;guarda(K,hechos);lista();
+  marcador();hechos[c2]=1;guarda(K,hechos);lista();ultimo={ms,fallos,ex:c2,ok:false};$('rAviso').textContent='';verRanking();
   $('fin').classList.add('ver');$('teclas').innerHTML='';$('explica').textContent=t.nada;$('fin').scrollIntoView({behavior:'smooth',block:'nearest'});
  }
 }
@@ -318,6 +335,49 @@ $('otra').addEventListener('click',()=>{empezar(ip);oc.focus();});
 $('progs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){empezar(+b.dataset.p);oc.focus();}});
 $('idioma').addEventListener('change',e=>{cfg.lang=e.target.value;guarda(K+'-cfg',cfg);textos();empezar(ip);});
 $('teclado').addEventListener('change',e=>{cfg.kb=e.target.value;guarda(K+'-cfg',cfg);pintar();});
+
+// ===== RANKING =====
+// Para compartirlo con todos: pon aqui el ID del proyecto de Firebase (Firestore). Vacio = solo este ordenador.
+const FIREBASE_PROYECTO='';
+const FS=()=>`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROYECTO}/databases/(default)/documents`;
+let ultimo=null;
+const fmt2=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');};
+const nickGuardado=()=>{try{return localStorage.getItem(K+'-nick')||'';}catch(e){return '';}};
+const limpiaNick=s=>s.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
+async function leerRanking(ex){
+ if(!FIREBASE_PROYECTO){try{return JSON.parse(localStorage.getItem(K+'-rank-'+ex)||'[]');}catch(e){return [];}}
+ const r=await fetch(FS()+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'rank_'+ex}],orderBy:[{field:{fieldPath:'ms'},direction:'ASCENDING'}],limit:100}})});
+ if(!r.ok)throw new Error(r.status);
+ return (await r.json()).filter(x=>x.document).map(x=>{const f=x.document.fields;return {nick:f.nick.stringValue,ms:+(f.ms.integerValue||f.ms.doubleValue),fallos:+(f.fallos?.integerValue||0)};});
+}
+async function escribirRanking(ex,e){
+ if(!FIREBASE_PROYECTO){const l=await leerRanking(ex);l.push(e);l.sort((a,b)=>a.ms-b.ms);guarda(K+'-rank-'+ex,l.slice(0,100));return;}
+ const r=await fetch(FS()+'/rank_'+ex,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{nick:{stringValue:e.nick},ms:{integerValue:String(e.ms)},fallos:{integerValue:String(e.fallos)},fecha:{timestampValue:new Date().toISOString()}}})});
+ if(!r.ok)throw new Error(r.status);
+}
+async function verRanking(){
+ const t=L();if(!ultimo)return;const ex=ultimo.ex;const ol=$('rLista');
+ $('apodo').value=$('apodo').value||nickGuardado();
+ ol.innerHTML='<li><span class="n">'+esc(t.rCarga)+'</span></li>';
+ if(!FIREBASE_PROYECTO)$('rAviso').textContent=t.rLocal;
+ let l;try{l=await leerRanking(ex);}catch(e){ol.innerHTML='';$('rAviso').textContent=t.rError;return;}
+ if(ultimo.ex!==ex)return;
+ const mejor={};for(const x of l){const k=x.nick.toLowerCase();if(!mejor[k]||x.ms<mejor[k].ms)mejor[k]=x;}
+ const top=Object.values(mejor).sort((a,b)=>a.ms-b.ms).slice(0,10);
+ const yo=limpiaNick($('apodo').value).toLowerCase();
+ ol.innerHTML=top.length?top.map(x=>`<li class="${x.nick.toLowerCase()===yo?'yo':''}"><span class="n">${esc(x.nick)}</span><b>${fmt2(x.ms)}</b><span class="f">${esc(t.rFallos(x.fallos))}</span></li>`).join(''):'<li><span class="n">'+esc(t.rVacio)+'</span></li>';
+}
+$('rGuardar').addEventListener('click',async()=>{
+ const t=L();if(!ultimo)return;const nick=limpiaNick($('apodo').value);
+ if(!nick){$('rAviso').textContent=t.rFalta;$('apodo').focus();return;}
+ if(ultimo.ok){$('rAviso').textContent=t.rYa;return;}
+ try{localStorage.setItem(K+'-nick',nick);}catch(e){}
+ $('rGuardar').disabled=true;
+ try{await escribirRanking(ultimo.ex,{nick,ms:Math.round(ultimo.ms),fallos:ultimo.fallos});ultimo.ok=true;await verRanking();$('rAviso').textContent=t.rOk+(FIREBASE_PROYECTO?'':' '+t.rLocal);}
+ catch(e){$('rAviso').textContent=t.rError;}
+ $('rGuardar').disabled=false;
+});
+$('apodo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('rGuardar').click();}});
 textos();empezar(0);
 }
 </script>
