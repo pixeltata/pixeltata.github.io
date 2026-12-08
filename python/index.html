@@ -85,6 +85,10 @@ kbd{font:600 14px "Red Hat Mono",monospace;border:1px solid var(--linea);border-
     <div class="teclas" id="teclas"></div>
     <div class="aviso" id="aviso"></div>
   </section>
+  <section class="rankv" id="rankV">
+    <h3 id="rvTit"></h3>
+    <ol id="rvLista" class="rlista"></ol>
+  </section>
 
 <style>
 .fin{display:none;background:var(--hoja);border:1px solid var(--linea);border-radius:18px;padding:20px 22px}
@@ -101,13 +105,15 @@ kbd{font:600 14px "Red Hat Mono",monospace;border:1px solid var(--linea);border-
 .rank h3{font:700 20px "Red Hat Display",sans-serif;margin:0 0 10px}
 .rform{display:flex;gap:10px;flex-wrap:wrap}
 .rform input{flex:1;min-width:160px;font:16px "Red Hat Text",sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--linea);background:var(--bg);color:var(--ink);min-height:44px}
-#rLista{margin:10px 0 0;padding:0;list-style:none;counter-reset:r}
-#rLista li{counter-increment:r;display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;font-variant-numeric:tabular-nums}
-#rLista li:nth-child(odd){background:var(--bg)}
-#rLista li::before{content:counter(r);font-weight:700;width:1.6em;color:var(--soft)}
-#rLista li.yo{outline:2px solid var(--ok)}
-#rLista .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#rLista .f{color:var(--soft);font-size:14px}
+.rankv{align-self:stretch;width:100%;margin:14px 0 0;background:var(--hoja);border:1px solid var(--linea);border-radius:18px;padding:16px 20px}
+.rankv h3{font:700 18px "Red Hat Display",sans-serif;margin:0 0 6px}
+#rLista,.rlista{margin:10px 0 0;padding:0;list-style:none;counter-reset:r}
+#rLista li,.rlista li{counter-increment:r;display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;font-variant-numeric:tabular-nums}
+#rLista li:nth-child(odd),.rlista li:nth-child(odd){background:var(--bg)}
+#rLista li::before,.rlista li::before{content:counter(r);font-weight:700;width:1.6em;color:var(--soft)}
+#rLista li.yo,.rlista li.yo{outline:2px solid var(--ok)}
+#rLista .n,.rlista .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rLista .f,.rlista .f{color:var(--soft);font-size:14px}
 </style>
   <section class="fin" id="fin">
     <h2 id="tFin"></h2>
@@ -284,6 +290,7 @@ function empezar(i){
  $('tit').textContent=P[i].n[li()];$('fin').classList.remove('ver');$('salida').classList.remove('ver');$('nota').textContent='';
  $('resp').value=P[i].ent[li()];const preg=objetivo.includes('input(');$('resp').style.display=preg?'':'none';$('respL').style.display=preg?'':'none';
  lista();pintar();
+ if(typeof verRankingEjercicio==='function')setTimeout(verRankingEjercicio,0);
 }
 function pintar(){
  const t=L();let h='';const n=escrito.length;
@@ -381,6 +388,17 @@ async function escribirRanking(ex,e){
  const r=await fetch(FS()+'/rank_'+ex,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{nick:{stringValue:e.nick},ms:{integerValue:String(e.ms)},fallos:{integerValue:String(e.fallos)},fecha:{timestampValue:new Date().toISOString()}}})});
  if(!r.ok)throw new Error(r.status);
 }
+function pintaRank(ol,l,yo){
+ const t=L(); const mejor={};for(const x of l){const k=x.nick.toLowerCase();if(!mejor[k]||x.ms<mejor[k].ms)mejor[k]=x;}
+ const top=Object.values(mejor).sort((a,b)=>a.ms-b.ms).slice(0,10);
+ ol.innerHTML=top.length?top.map(x=>`<li class="${x.nick.toLowerCase()===yo?'yo':''}"><span class="n">${esc(x.nick)}</span><b>${fmt2(x.ms)}</b><span class="f">${esc(t.rFallos(x.fallos))}</span></li>`).join(''):'<li><span class="n">'+esc(t.rVacio)+'</span></li>';
+}
+async function verRankingEjercicio(){
+ const t=L(); const ex=clave(); const ol=$('rvLista'); $('rvTit').textContent=t.rTit;
+ ol.innerHTML='<li><span class="n">'+esc(t.rCarga)+'</span></li>';
+ let l;try{l=await leerRanking(ex);}catch(e){ol.innerHTML='<li><span class="n">'+esc(t.rError)+'</span></li>';return;}
+ if(clave()!==ex)return; pintaRank(ol,l,nickGuardado().toLowerCase());
+}
 async function verRanking(){
  const t=L();if(!ultimo)return;const ex=ultimo.ex;const ol=$('rLista');
  $('apodo').value=$('apodo').value||nickGuardado();
@@ -399,7 +417,7 @@ $('rGuardar').addEventListener('click',async()=>{
  if(ultimo.ok){$('rAviso').textContent=t.rYa;return;}
  try{localStorage.setItem(K+'-nick',nick);}catch(e){}
  $('rGuardar').disabled=true;
- try{await escribirRanking(ultimo.ex,{nick,ms:Math.round(ultimo.ms),fallos:ultimo.fallos});ultimo.ok=true;await verRanking();$('rAviso').textContent=t.rOk+(FIREBASE_PROYECTO?'':' '+t.rLocal);}
+ try{await escribirRanking(ultimo.ex,{nick,ms:Math.round(ultimo.ms),fallos:ultimo.fallos});ultimo.ok=true;await verRanking();verRankingEjercicio();$('rAviso').textContent=t.rOk+(FIREBASE_PROYECTO?'':' '+t.rLocal);}
  catch(e){$('rAviso').textContent=t.rError;}
  $('rGuardar').disabled=false;
 });
