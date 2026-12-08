@@ -27,6 +27,8 @@ button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 .cab{max-width:1000px;margin:0 auto;padding:26px max(4vw,16px) 8px}
 .cab h1{font-size:clamp(28px,4vw,38px)}
 .cab p{margin:6px 0 0;color:var(--soft)}
+.sel{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:15px;color:var(--soft)}
+.sel select{font:600 15px "Red Hat Text",sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--linea);background:var(--hoja);color:var(--ink);min-height:40px;margin-left:4px}
 .progs{max-width:1000px;margin:0 auto;padding:14px max(4vw,16px);display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
 .progs button{flex:none;scroll-snap-align:start;font-weight:400}
 .progs button.on{background:var(--azul);color:var(--hoja);border-color:var(--azul);font-weight:600}
@@ -34,8 +36,12 @@ button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 .progs button.on.hecho::after{color:inherit}
 </style>
 <header class="cab">
-  <h1>Escribe Python</h1>
-  <p>Elige un ejercicio y escribe encima del texto gris. Lo bien escrito se pone verde; si fallas, se marca en rojo. Repite para bajar tu tiempo y que las manos se lo aprendan.</p>
+  <div class="sel">
+    <label><span id="tIdioma">Idioma</span> <select id="idioma"><option value="es">Español</option><option value="fr">Français</option><option value="en">English</option></select></label>
+    <label><span id="tTeclado">Teclado</span> <select id="teclado"><option value="es">Español</option><option value="fr">Français (AZERTY)</option><option value="en">English (US)</option></select></label>
+  </div>
+  <h1 id="h1">Escribe Python</h1>
+  <p id="sub"></p>
 </header>
 <nav class="progs" id="progs" aria-label="Programas"></nav>
 
@@ -60,7 +66,7 @@ button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
   <div class="hoja" id="hoja" tabindex="-1">
     <pre class="codigo" id="codigo"></pre>
     <textarea id="oculto" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Escribe aquí"></textarea>
-    <div class="pulsa" id="pulsa">Pulsa en la hoja para empezar a escribir</div>
+    <div class="pulsa" id="pulsa"></div>
   </div>
 
 <style>
@@ -93,14 +99,14 @@ kbd{font:600 14px "Red Hat Mono",monospace;border:1px solid var(--linea);border-
 .nota{color:var(--soft);font-size:15px;margin-top:10px}
 </style>
   <section class="fin" id="fin">
-    <h2>¡Programa terminado!</h2>
-    <p id="resumen"></p><p>Repítelo para bajar tu tiempo: así las manos lo aprenden solas. También puedes ver qué hace.</p>
-    <label for="resp" id="respL">Respuestas (lo que contestarías cuando el programa pregunte, una por línea)</label>
+    <h2 id="tFin"></h2>
+    <p id="resumen"></p><p id="tRepite"></p>
+    <label for="resp" id="respL"></label>
     <textarea id="resp" spellcheck="false"></textarea>
     <div class="btns">
-      <button class="btn1" id="ejecutar">▶ Ver qué hace</button>
-      <button id="copiar">Copiar para el Bloc de notas</button>
-      <button id="otra">Escribirlo otra vez</button>
+      <button class="btn1" id="ejecutar"></button>
+      <button id="copiar"></button>
+      <button id="otra"></button>
     </div>
     <div class="salida" id="salida"></div>
     <p class="nota" id="nota"></p>
@@ -110,94 +116,116 @@ kbd{font:600 14px "Red Hat Mono",monospace;border:1px solid var(--linea);border-
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 {
+// Cada línea: [código es, código fr (o null = igual), código en (o null), explicación es, fr, en]
 const P=[
-{n:"Calentamiento: símbolos",ent:"",l:[
-['a = 1',"Igual con un espacio a cada lado. El igual es Mayús + 0."],
-['b = 2',"Otra vez, para que la mano lo recuerde."],
-['print(a + b)',"Paréntesis: Mayús + 8 para abrir y Mayús + 9 para cerrar."],
-['print("hola")',"Comillas: Mayús + 2. Siempre van en pareja."],
-['x = (a + b) * 2',"El asterisco * es multiplicar: Mayús + la tecla +."],
-['if x == 6:',"Dos iguales seguidos es comparar. Los dos puntos son Mayús + punto."],
-['    print("seis")',"Los 4 espacios de delante se ponen solos."]]},
-{n:"Te saluda",ent:"Batata",l:[
-['nombre = input("Cómo te llamas? ")',"input() hace una pregunta y espera tu respuesta. Lo que contestes se guarda en una caja llamada nombre."],
-['print("Hola", nombre)',"print() enseña cosas en la pantalla. La coma separa la palabra «Hola» de lo que hay en la caja nombre."]]},
-{n:"Tu edad en 10 años",ent:"25",l:[
-['edad = input("Que edad tienes? ")',"Pregunta tu edad y la guarda en la caja edad."],
-['edad = int(edad)',"Lo que escribes siempre llega como texto. int() lo convierte en número para poder sumar."],
-['print("Edad dentro de 10:", edad + 10)',"Suma 10 a tu edad y lo enseña."]]},
-{n:"Crear una carpeta",ent:"Mis vídeos",l:[
-['import os',"Carga «os», una herramienta que ya viene con Python para trabajar con carpetas y archivos."],
-['nombre = input("Nombre de la carpeta: ")',"Pregunta cómo quieres llamar a la carpeta."],
-['os.makedirs(nombre, exist_ok=True)',"Crea la carpeta. exist_ok=True significa: si ya existe, no pasa nada, no da error."],
-['print("Carpeta creada:", nombre)',"Avisa de que la carpeta está hecha."]]},
-{n:"Crear 5 carpetas",ent:"",l:[
-['import os',"Carga la herramienta de carpetas."],
-['for i in range(1, 6):',"Repite lo de abajo 5 veces: i valdrá 1, 2, 3, 4 y 5. La línea acaba en dos puntos."],
-['    os.makedirs("Video " + str(i), exist_ok=True)',"(Los 4 espacios se ponen solos.) Crea una carpeta llamada «Video» más el número. str() convierte el número en texto para poder juntarlo."],
-['print("Listo, 5 carpetas creadas")',"Sin espacios delante: se hace una sola vez, al terminar."]]},
-{n:"Tabla de multiplicar",ent:"7",l:[
-['n = int(input("Qué tabla quieres? "))',"Pregunta un número y lo convierte en número en la misma línea."],
-['for i in range(1, 11):',"Repite para i = 1, 2, 3… hasta 10."],
-['    print(n, "x", i, "=", n * i)',"Escribe una línea de la tabla. El asterisco * es multiplicar."]]},
-{n:"¿Par o impar?",ent:"8",l:[
-['n = int(input("Escribe un número: "))',"Pregunta un número."],
-['if n % 2 == 0:',"if significa «si…». % da el resto de dividir. Si el resto entre 2 es 0, el número es par. Dos iguales == es comparar."],
-['    print("Es par")',"Lo que pasa si es par."],
-['else:',"else significa «si no…»."],
-['    print("Es impar")',"Lo que pasa si no es par."]]},
-{n:"Nota del día",ent:"Grabar el vídeo",l:[
-['from datetime import date',"Carga la herramienta para saber la fecha de hoy."],
-['hoy = str(date.today())',"Guarda la fecha de hoy como texto, por ejemplo 2026-12-08."],
-['tarea = input("Qué tienes que hacer hoy? ")',"Pregunta tu tarea."],
-['archivo = open("nota " + hoy + ".txt", "w")',"Crea un archivo de texto con la fecha en el nombre. La «w» significa escribir."],
-['archivo.write(tarea)',"Escribe tu tarea dentro del archivo."],
-['archivo.close()',"Cierra el archivo para que se guarde bien."],
-['print("Guardado en: nota " + hoy + ".txt")',"Avisa de cómo se llama el archivo."]]},
-{n:"Lista de tareas",ent:"Grabar\nEditar\nSubir",l:[
-['tareas = []',"Crea una lista vacía. Una lista guarda varias cosas en orden."],
-['for i in range(3):',"Repite 3 veces."],
-['    tareas.append(input("Tarea: "))',"Pregunta una tarea y la añade a la lista con append."],
-['for t in tareas:',"Ahora recorre la lista, una tarea cada vez."],
-['    print("-", t)',"Enseña cada tarea con un guion delante."]]}
+{n:["Calentamiento: símbolos","Échauffement : symboles","Warm-up: symbols"],ent:["","",""],l:[
+['a = 1',null,null,"El igual, con un espacio a cada lado.","Le signe égal, avec un espace de chaque côté.","The equals sign, with a space on each side."],
+['b = 2',null,null,"Otra vez, para que la mano lo recuerde.","Encore une fois, pour que la main s'en souvienne.","Again, so your hand remembers it."],
+['print(a + b)',null,null,"Paréntesis para abrir y para cerrar.","Des parenthèses pour ouvrir et pour fermer.","Parentheses to open and to close."],
+['print("hola")','print("salut")','print("hello")',"Las comillas van siempre en pareja.","Les guillemets vont toujours par deux.","Quotes always come in pairs."],
+['x = (a + b) * 2',null,null,"El asterisco * es multiplicar.","L'astérisque * veut dire multiplier.","The asterisk * means multiply."],
+['if x == 6:',null,null,"Dos iguales seguidos sirven para comparar. La línea acaba en dos puntos.","Deux signes égal collés servent à comparer. La ligne finit par deux-points.","Two equals signs compare. The line ends with a colon."],
+['    print("seis")','    print("six")','    print("six")',"Los 4 espacios de delante se ponen solos.","Les 4 espaces du début se mettent tout seuls.","The 4 leading spaces are added for you."]]},
+{n:["Te saluda","Il te dit bonjour","Says hello"],ent:["Batata","Batata","Batata"],l:[
+['nombre = input("Como te llamas? ")','nom = input("Comment tu t\'appelles? ")','name = input("What is your name? ")',"input() hace una pregunta y espera tu respuesta. Lo que contestes se guarda en una caja llamada nombre.","input() pose une question et attend ta réponse. Ta réponse est rangée dans une boîte appelée nom.","input() asks a question and waits for your answer. Your answer is stored in a box called name."],
+['print("Hola", nombre)','print("Salut", nom)','print("Hello", name)',"print() enseña cosas en la pantalla. La coma separa la palabra de la caja.","print() affiche des choses à l'écran. La virgule sépare le mot de la boîte.","print() shows things on the screen. The comma separates the word from the box."]]},
+{n:["Tu edad en 10 años","Ton âge dans 10 ans","Your age in 10 years"],ent:["25","25","25"],l:[
+['edad = input("Que edad tienes? ")','age = input("Quel age as-tu? ")','age = input("How old are you? ")',"Pregunta tu edad y la guarda.","Demande ton âge et le garde.","Asks your age and stores it."],
+['edad = int(edad)','age = int(age)','age = int(age)',"Lo que escribes llega como texto. int() lo convierte en número para poder sumar.","Ce que tu tapes arrive comme du texte. int() le transforme en nombre pour pouvoir additionner.","What you type arrives as text. int() turns it into a number so you can add."],
+['print("Edad dentro de 10:", edad + 10)','print("Age dans 10 ans:", age + 10)','print("Age in 10 years:", age + 10)',"Suma 10 y lo enseña.","Ajoute 10 et l'affiche.","Adds 10 and shows it."]]},
+{n:["Crear una carpeta","Créer un dossier","Create a folder"],ent:["Mis videos","Mes videos","My videos"],l:[
+['import os',null,null,"Carga «os», la herramienta para carpetas y archivos.","Charge « os », l'outil pour les dossiers et les fichiers.","Loads 'os', the tool for folders and files."],
+['nombre = input("Nombre de la carpeta: ")','nom = input("Nom du dossier: ")','name = input("Folder name: ")',"Pregunta cómo quieres llamar a la carpeta.","Demande le nom du dossier.","Asks for the folder name."],
+['os.makedirs(nombre, exist_ok=True)','os.makedirs(nom, exist_ok=True)','os.makedirs(name, exist_ok=True)',"Crea la carpeta. exist_ok=True: si ya existe, no da error.","Crée le dossier. exist_ok=True : s'il existe déjà, pas d'erreur.","Creates the folder. exist_ok=True: if it already exists, no error."],
+['print("Carpeta creada:", nombre)','print("Dossier cree:", nom)','print("Folder created:", name)',"Avisa de que está hecha.","Prévient que c'est fait.","Tells you it's done."]]},
+{n:["Crear 5 carpetas","Créer 5 dossiers","Create 5 folders"],ent:["","",""],l:[
+['import os',null,null,"Carga la herramienta de carpetas.","Charge l'outil des dossiers.","Loads the folder tool."],
+['for i in range(1, 6):',null,null,"Repite 5 veces: i vale 1, 2, 3, 4 y 5. La línea acaba en dos puntos.","Répète 5 fois : i vaut 1, 2, 3, 4 puis 5. La ligne finit par deux-points.","Repeats 5 times: i is 1, 2, 3, 4 and 5. The line ends with a colon."],
+['    os.makedirs("Video " + str(i), exist_ok=True)',null,null,"Crea «Video» más el número. str() convierte el número en texto para poder juntarlo.","Crée « Video » plus le numéro. str() transforme le nombre en texte pour pouvoir les coller.","Creates 'Video' plus the number. str() turns the number into text so they can be joined."],
+['print("Listo, 5 carpetas creadas")','print("Fini, 5 dossiers crees")','print("Done, 5 folders created")',"Sin espacios delante: se hace una sola vez, al final.","Sans espaces devant : se fait une seule fois, à la fin.","No spaces in front: runs once, at the end."]]},
+{n:["Tabla de multiplicar","Table de multiplication","Times table"],ent:["7","7","7"],l:[
+['n = int(input("Que tabla quieres? "))','n = int(input("Quelle table veux-tu? "))','n = int(input("Which table? "))',"Pregunta un número y lo convierte en número en la misma línea.","Demande un nombre et le convertit sur la même ligne.","Asks for a number and converts it on the same line."],
+['for i in range(1, 11):',null,null,"Repite del 1 al 10.","Répète de 1 à 10.","Repeats from 1 to 10."],
+['    print(n, "x", i, "=", n * i)',null,null,"Escribe una línea de la tabla. El * es multiplicar.","Écrit une ligne de la table. Le * veut dire multiplier.","Writes one line of the table. The * means multiply."]]},
+{n:["¿Par o impar?","Pair ou impair ?","Even or odd?"],ent:["8","8","8"],l:[
+['n = int(input("Escribe un numero: "))','n = int(input("Ecris un nombre: "))','n = int(input("Type a number: "))',"Pregunta un número.","Demande un nombre.","Asks for a number."],
+['if n % 2 == 0:',null,null,"if es «si…». % da el resto de dividir: si el resto entre 2 es 0, es par.","if veut dire « si… ». % donne le reste de la division : si le reste par 2 est 0, il est pair.","if means 'if…'. % gives the remainder: if the remainder by 2 is 0, it's even."],
+['    print("Es par")','    print("Pair")','    print("Even")',"Lo que pasa si es par.","Ce qui se passe s'il est pair.","What happens if it's even."],
+['else:',null,null,"else es «si no…».","else veut dire « sinon… ».","else means 'otherwise…'."],
+['    print("Es impar")','    print("Impair")','    print("Odd")',"Lo que pasa si no es par.","Ce qui se passe sinon.","What happens otherwise."]]},
+{n:["Nota del día","Note du jour","Note of the day"],ent:["Grabar el video","Filmer la video","Record the video"],l:[
+['from datetime import date',null,null,"Carga la herramienta de la fecha.","Charge l'outil de la date.","Loads the date tool."],
+['hoy = str(date.today())','jour = str(date.today())','today = str(date.today())',"Guarda la fecha de hoy como texto.","Garde la date du jour en texte.","Stores today's date as text."],
+['tarea = input("Que tienes que hacer hoy? ")','tache = input("Que dois-tu faire? ")','task = input("What do you have to do? ")',"Pregunta tu tarea.","Demande ta tâche.","Asks for your task."],
+['archivo = open("nota " + hoy + ".txt", "w")','fichier = open("note " + jour + ".txt", "w")','file = open("note " + today + ".txt", "w")',"Crea un archivo de texto con la fecha en el nombre. «w» es escribir.","Crée un fichier texte avec la date dans le nom. « w » veut dire écrire.","Creates a text file with the date in its name. 'w' means write."],
+['archivo.write(tarea)','fichier.write(tache)','file.write(task)',"Escribe tu tarea dentro del archivo.","Écrit ta tâche dans le fichier.","Writes your task into the file."],
+['archivo.close()','fichier.close()','file.close()',"Cierra el archivo para que se guarde bien.","Ferme le fichier pour bien l'enregistrer.","Closes the file so it saves properly."],
+['print("Guardado en: nota " + hoy + ".txt")','print("Enregistre: note " + jour + ".txt")','print("Saved: note " + today + ".txt")',"Avisa de cómo se llama el archivo.","Indique le nom du fichier.","Shows the file name."]]},
+{n:["Lista de tareas","Liste de tâches","To-do list"],ent:["Grabar\nEditar\nSubir","Filmer\nMonter\nPublier","Record\nEdit\nUpload"],l:[
+['tareas = []','taches = []','tasks = []',"Crea una lista vacía. Una lista guarda varias cosas en orden.","Crée une liste vide. Une liste garde plusieurs choses dans l'ordre.","Creates an empty list. A list keeps several things in order."],
+['for i in range(3):',null,null,"Repite 3 veces.","Répète 3 fois.","Repeats 3 times."],
+['    tareas.append(input("Tarea: "))','    taches.append(input("Tache: "))','    tasks.append(input("Task: "))',"Pregunta una tarea y la añade a la lista.","Demande une tâche et l'ajoute à la liste.","Asks for a task and adds it to the list."],
+['for t in tareas:','for t in taches:','for t in tasks:',"Recorre la lista, una tarea cada vez.","Parcourt la liste, une tâche à la fois.","Goes through the list, one task at a time."],
+['    print("-", t)',null,null,"Enseña cada tarea con un guion delante.","Affiche chaque tâche avec un tiret devant.","Shows each task with a dash in front."]]}
 ];
 
-P.forEach(p=>p.l.forEach(x=>{x[0]=x[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡]/g,'');}));
-const K='escribe-py-v1';let hechos={};try{hechos=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
-const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(hechos));}catch(e){}};
+const T={
+es:{h1:"Escribe Python",idioma:"Idioma",teclado:"Teclado",sub:"Elige un ejercicio y escribe encima del texto gris. Lo bien escrito se pone verde; si fallas, se marca en rojo. Repite para bajar tu tiempo y que las manos se lo aprendan.",pulsa:"Pulsa en la hoja para empezar a escribir",linea:(a,b)=>`Línea ${a} de ${b}: qué hace`,toca:"Ahora toca",salto:"salto de línea",espacio:"un espacio",mal:e=>`Está mal: aquí va ${e}. Borra la letra roja con la tecla Borrar (←) y escríbela bien.`,unEsp:"un espacio",unSalto:"un salto de línea (Enter)",fallo:"fallo",fallos:"fallos",record:"récord",fin:"¡Programa terminado!",repite:"Repítelo para bajar tu tiempo: así las manos lo aprenden solas. También puedes ver qué hace.",resumen:(t,f,v)=>`Tiempo: <b>${t}</b> · Fallos: <b>${f}</b> · Velocidad: <b>${v}</b> letras por minuto`,nuevo:"¡Nuevo récord!",recAnt:"Récord",nada:"Muy bien, no queda nada por escribir.",resp:"Respuestas (lo que contestarías cuando el programa pregunte, una por línea)",ver:"▶ Ver qué hace",copiar:"Copiar para el Bloc de notas",otra:"Escribirlo otra vez",cargando:"Cargando Python… (la primera vez tarda unos segundos)",noPy:"No se ha podido cargar Python. Recarga la página.",vacio:"(no ha mostrado nada)",falta:"Falta una respuesta: escríbela en el cuadro «Respuestas».",hay:"(En la carpeta de práctica ahora hay: ",notaPC:"Aquí se crea en una carpeta de práctica de la página. En tu PC se creará de verdad, al lado del archivo .py.",copiado:"Copiado. Pégalo en el Bloc de notas y guárdalo como .py (Tipo: Todos los archivos, Codificación: UTF-8). La última línea es para que la ventana no se cierre sola.",selec:"Selecciona el texto de arriba y pulsa Ctrl+C.",salir:"Pulsa Enter para salir",letras:"letras",aria:"Programas"},
+fr:{h1:"Tape du Python",idioma:"Langue",teclado:"Clavier",sub:"Choisis un exercice et tape par-dessus le texte gris. Ce qui est bien tapé devient vert ; si tu te trompes, c'est marqué en rouge. Recommence pour battre ton temps et que tes mains l'apprennent.",pulsa:"Clique sur la feuille pour commencer à taper",linea:(a,b)=>`Ligne ${a} sur ${b} : ce qu'elle fait`,toca:"À taper maintenant",salto:"retour à la ligne",espacio:"un espace",mal:e=>`Erreur : ici il faut ${e}. Efface la lettre rouge avec la touche Retour (←) et retape-la.`,unEsp:"un espace",unSalto:"un retour à la ligne (Entrée)",fallo:"erreur",fallos:"erreurs",record:"record",fin:"Programme terminé !",repite:"Recommence pour battre ton temps : tes mains vont l'apprendre toutes seules. Tu peux aussi voir ce qu'il fait.",resumen:(t,f,v)=>`Temps : <b>${t}</b> · Erreurs : <b>${f}</b> · Vitesse : <b>${v}</b> caractères par minute`,nuevo:"Nouveau record !",recAnt:"Record",nada:"Bravo, il ne reste plus rien à taper.",resp:"Réponses (ce que tu répondrais quand le programme pose une question, une par ligne)",ver:"▶ Voir ce qu'il fait",copiar:"Copier pour le Bloc-notes",otra:"Recommencer",cargando:"Chargement de Python… (la première fois prend quelques secondes)",noPy:"Impossible de charger Python. Recharge la page.",vacio:"(rien n'a été affiché)",falta:"Il manque une réponse : écris-la dans la case « Réponses ».",hay:"(Dans le dossier d'essai, il y a maintenant : ",notaPC:"Ici, c'est créé dans un dossier d'essai de la page. Sur ton PC, ce sera créé pour de vrai, à côté du fichier .py.",copiado:"Copié. Colle-le dans le Bloc-notes et enregistre-le en .py (Type : Tous les fichiers, Encodage : UTF-8). La dernière ligne empêche la fenêtre de se fermer toute seule.",selec:"Sélectionne le texte ci-dessus et appuie sur Ctrl+C.",salir:"Appuie sur Entree pour quitter",letras:"caractères",aria:"Programmes"},
+en:{h1:"Type Python",idioma:"Language",teclado:"Keyboard",sub:"Pick an exercise and type over the grey text. Correct letters turn green; mistakes are marked in red. Repeat to beat your time and train your hands.",pulsa:"Click on the sheet to start typing",linea:(a,b)=>`Line ${a} of ${b}: what it does`,toca:"Next key",salto:"new line",espacio:"a space",mal:e=>`Wrong: this should be ${e}. Delete the red letter with Backspace (←) and type it again.`,unEsp:"a space",unSalto:"a new line (Enter)",fallo:"mistake",fallos:"mistakes",record:"best",fin:"Program finished!",repite:"Repeat it to beat your time: your hands will learn it on their own. You can also see what it does.",resumen:(t,f,v)=>`Time: <b>${t}</b> · Mistakes: <b>${f}</b> · Speed: <b>${v}</b> characters per minute`,nuevo:"New best!",recAnt:"Best",nada:"Well done, nothing left to type.",resp:"Answers (what you'd reply when the program asks, one per line)",ver:"▶ See what it does",copiar:"Copy for Notepad",otra:"Type it again",cargando:"Loading Python… (the first time takes a few seconds)",noPy:"Couldn't load Python. Reload the page.",vacio:"(nothing was shown)",falta:"An answer is missing: type it in the 'Answers' box.",hay:"(The practice folder now contains: ",notaPC:"Here it's created in a practice folder inside the page. On your PC it will really be created, next to the .py file.",copiado:"Copied. Paste it into Notepad and save it as .py (Save as type: All files, Encoding: UTF-8). The last line stops the window from closing by itself.",selec:"Select the text above and press Ctrl+C.",salir:"Press Enter to exit",letras:"characters",aria:"Programs"}};
+
+const k=(...x)=>x.map(y=>`<kbd>${y}</kbd>`).join(' + ');
+const TECLAS={
+es:{'=':k('Mayús','0'),'(':k('Mayús','8'),')':k('Mayús','9'),'"':k('Mayús','2'),':':k('Mayús','.'),'*':k('Mayús','+'),'%':k('Mayús','5'),'[':k('AltGr','`')+' (a la derecha de la P)',']':k('AltGr','+'),'_':k('Mayús','-'),'/':k('Mayús','7'),'?':k('Mayús',"'"),"'":k("'")+' (a la derecha del 0)','\n':k('Enter')+' (los espacios de la línea siguiente se ponen solos)',' ':k('Espacio'),',':k(','),'.':k('.'),'+':k('+')+' (a la derecha de la P)','-':k('-')},
+fr:{'=':k('=')+' (à gauche de Retour arrière)','(':k('5'),')':k(')')+' (à droite du 0)','"':k('3'),':':k(':')+' (en bas, à droite de ;)','*':k('*')+' (à côté d\'Entrée)','%':k('Maj','ù'),'[':k('AltGr','5'),']':k('AltGr',')'),'_':k('8'),'/':k('Maj',':'),'?':k('Maj',','),"'":k('4'),'\n':k('Entrée')+' (les espaces de la ligne suivante se mettent seuls)',' ':k('Espace'),',':k(','),'.':k('Maj',';'),'+':k('Maj','='),'-':k('6')},
+en:{'=':k('=')+' (left of Backspace)','(':k('Shift','9'),')':k('Shift','0'),'"':k('Shift',"'"),':':k('Shift',';'),'*':k('Shift','8'),'%':k('Shift','5'),'[':k('['),']':k(']'),'_':k('Shift','-'),'/':k('/'),'?':k('Shift','/'),"'":k("'"),'\n':k('Enter')+' (the next line\'s spaces are added for you)',' ':k('Space'),',':k(','),'.':k('.'),'+':k('Shift','='),'-':k('-')}};
+
+const K='escribe-py-v2';
+let cfg={lang:'es',kb:'es'};try{Object.assign(cfg,JSON.parse(localStorage.getItem(K+'-cfg')||'{}'));}catch(e){}
+let hechos={},mejores={};try{hechos=JSON.parse(localStorage.getItem(K)||'{}');mejores=JSON.parse(localStorage.getItem(K+'-t')||'{}');}catch(e){}
+try{if(!localStorage.getItem(K)){const h1=JSON.parse(localStorage.getItem('escribe-py-v1')||'{}'),t1=JSON.parse(localStorage.getItem('escribe-py-v1-t')||'{}');for(const x in h1)hechos['es-'+x]=1;for(const x in t1)mejores['es-'+x]=t1[x];}}catch(e){}
+const guarda=(c,v)=>{try{localStorage.setItem(c,JSON.stringify(v));}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const TECLA={'=':'<kbd>Mayús</kbd> + <kbd>0</kbd>','(':'<kbd>Mayús</kbd> + <kbd>8</kbd>',')':'<kbd>Mayús</kbd> + <kbd>9</kbd>','"':'<kbd>Mayús</kbd> + <kbd>2</kbd>',':':'<kbd>Mayús</kbd> + <kbd>.</kbd>','*':'<kbd>Mayús</kbd> + <kbd>+</kbd>','%':'<kbd>Mayús</kbd> + <kbd>5</kbd>','[':'<kbd>AltGr</kbd> + la tecla a la derecha de la <kbd>P</kbd>',']':'<kbd>AltGr</kbd> + la tecla de <kbd>+</kbd>','_':'<kbd>Mayús</kbd> + <kbd>-</kbd>','/':'<kbd>Mayús</kbd> + <kbd>7</kbd>','?':'<kbd>Mayús</kbd> + la tecla de <kbd>\'</kbd>','\n':'<kbd>Enter</kbd> (los espacios de la línea siguiente se ponen solos)',' ':'la barra <kbd>Espacio</kbd>',',':'la tecla <kbd>,</kbd>','.':'la tecla <kbd>.</kbd>','+':'la tecla <kbd>+</kbd>','-':'la tecla <kbd>-</kbd>'};
-
-let ip=0,objetivo='',escrito='',error=false,t0=0,tfin=0,fallos=0,reloj=null;let mejores={};try{mejores=JSON.parse(localStorage.getItem(K+'-t')||'{}');}catch(e){}
+const L=()=>T[cfg.lang];
+const li=()=>['es','fr','en'].indexOf(cfg.lang);
+const codigoDe=(lin)=>(lin[li()]??lin[0]).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿¡]/g,'');
+const clave=()=>cfg.lang+'-'+ip;
 const fmt=ms=>{const t=Math.round(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
-function marcador(){const ms=t0?((tfin||Date.now())-t0):0;$('cuenta').textContent=`⏱ ${fmt(ms)}  ·  ${fallos} ${fallos===1?'fallo':'fallos'}${mejores[ip]?'  ·  récord '+fmt(mejores[ip]):''}`;}
 
-function lista(){$('progs').innerHTML=P.map((p,i)=>`<button data-p="${i}" class="${i===ip?'on':''} ${hechos[i]?'hecho':''}">${i+1}. ${esc(p.n)}</button>`).join('');}
+let ip=0,objetivo='',escrito='',error=false,t0=0,tfin=0,fallos=0,reloj=null;
+
+function textos(){
+ const t=L();document.documentElement.lang=cfg.lang;
+ $('h1').textContent=t.h1;document.title=t.h1;$('tIdioma').textContent=t.idioma;$('tTeclado').textContent=t.teclado;$('sub').textContent=t.sub;$('pulsa').textContent=t.pulsa;
+ $('tFin').textContent=t.fin;$('tRepite').textContent=t.repite;$('respL').textContent=t.resp;$('ejecutar').textContent=t.ver;$('copiar').textContent=t.copiar;$('otra').textContent=t.otra;
+ $('progs').setAttribute('aria-label',t.aria);$('idioma').value=cfg.lang;$('teclado').value=cfg.kb;
+}
+function marcador(){const t=L();const ms=t0?((tfin||Date.now())-t0):0;const m=mejores[clave()];$('cuenta').textContent=`⏱ ${fmt(ms)}  ·  ${fallos} ${fallos===1?t.fallo:t.fallos}${m?'  ·  '+t.record+' '+fmt(m):''}`;}
+function lista(){$('progs').innerHTML=P.map((p,i)=>`<button data-p="${i}" class="${i===ip?'on':''} ${hechos[cfg.lang+'-'+i]?'hecho':''}">${i+1}. ${esc(p.n[li()])}</button>`).join('');}
 function empezar(i){
- ip=i;objetivo=P[i].l.map(x=>x[0]).join('\n');escrito='';error=false;t0=0;tfin=0;fallos=0;clearInterval(reloj);
- $('tit').textContent=P[i].n;$('fin').classList.remove('ver');$('salida').classList.remove('ver');$('nota').textContent='';
- $('resp').value=P[i].ent;const preg=objetivo.includes('input(');$('resp').style.display=preg?'':'none';$('respL').style.display=preg?'':'none';
+ ip=i;objetivo=P[i].l.map(codigoDe).join('\n');escrito='';error=false;t0=0;tfin=0;fallos=0;clearInterval(reloj);
+ $('tit').textContent=P[i].n[li()];$('fin').classList.remove('ver');$('salida').classList.remove('ver');$('nota').textContent='';
+ $('resp').value=P[i].ent[li()];const preg=objetivo.includes('input(');$('resp').style.display=preg?'':'none';$('respL').style.display=preg?'':'none';
  lista();pintar();
 }
-function lineaActual(){return escrito.split('\n').length-1;}
 function pintar(){
- let h='';const n=escrito.length;
- for(let k=0;k<objetivo.length;k++){
-  const c=objetivo[k];const vis=c==='\n'?'<span class="salto">↵</span>\n':esc(c);
-  if(k<n){const ok=escrito[k]===c;h+=k===n-1&&!ok?`<span class="m">${c==='\n'?'↵\n':c===' '?'&nbsp;':esc(escrito[k]===' '?'·':escrito[k])}</span>`:`<span class="b">${vis}</span>`;}
-  else if(k===n)h+=`<span class="cur">${vis}</span>`;
+ const t=L();let h='';const n=escrito.length;
+ for(let q=0;q<objetivo.length;q++){
+  const c=objetivo[q];const vis=c==='\n'?'<span class="salto">↵</span>\n':esc(c);
+  if(q<n){const ok=escrito[q]===c;h+=q===n-1&&!ok?`<span class="m">${c==='\n'?'↵\n':c===' '?'&nbsp;':esc(escrito[q]===' '?'·':escrito[q])}</span>`:`<span class="b">${vis}</span>`;}
+  else if(q===n)h+=`<span class="cur">${vis}</span>`;
   else h+=vis;
  }
  if(n>=objetivo.length&&!error)h+='<span class="cur"> </span>';
  $('codigo').innerHTML=h;
- const li=Math.min(lineaActual(),P[ip].l.length-1);
- $('lineaN').textContent=`Línea ${li+1} de ${P[ip].l.length}: qué hace`;
- $('explica').textContent=P[ip].l[li][1];
- const sig=objetivo[error?n-1:n];
- $('teclas').innerHTML=sig!==undefined&&TECLA[sig]?`Ahora toca <b>${sig==='\n'?'salto de línea':sig===' '?'un espacio':esc(sig)}</b>: ${TECLA[sig]}`:'';
+ const lineas=P[ip].l;const ln=Math.min(escrito.split('\n').length-1,lineas.length-1);
+ $('lineaN').textContent=t.linea(ln+1,lineas.length);
+ $('explica').textContent=lineas[ln][3+li()];
+ const sig=objetivo[error?n-1:n];const tk=TECLAS[cfg.kb][sig];
+ $('teclas').innerHTML=sig!==undefined&&tk?`${t.toca} <b>${sig==='\n'?t.salto:sig===' '?t.espacio:esc(sig)}</b>: ${tk}`:'';
  const av=$('aviso');
- if(error){const e=objetivo[n-1];av.className='aviso mal';av.textContent=`Está mal: aquí va ${e===' '?'un espacio':e==='\n'?'un salto de línea (Enter)':'«'+e+'»'}. Borra la letra roja con la tecla Borrar (←) y escríbela bien.`;}
+ if(error){const e=objetivo[n-1];av.className='aviso mal';av.textContent=t.mal(e===' '?t.unEsp:e==='\n'?t.unSalto:'«'+e+'»');}
  else av.className='aviso';
  marcador();
 }
@@ -208,13 +236,18 @@ function tecla(c){
  if(c!==objetivo[escrito.length-1]){error=true;fallos++;pintar();return;}
  if(c==='\n'){while(objetivo[escrito.length]===' ')escrito+=' ';}
  pintar();
- if(escrito===objetivo){tfin=Date.now();clearInterval(reloj);const ms=tfin-t0;const rec=!mejores[ip]||ms<mejores[ip];if(rec){mejores[ip]=ms;try{localStorage.setItem(K+'-t',JSON.stringify(mejores));}catch(e){}}
-  const ppm=Math.round(objetivo.length/(ms/60000));
-  $('resumen').innerHTML=`Tiempo: <b>${fmt(ms)}</b> · Fallos: <b>${fallos}</b> · Velocidad: <b>${ppm}</b> letras por minuto${rec?' · <b>¡Nuevo récord!</b>':' · Récord: <b>'+fmt(mejores[ip])+'</b>'}`;marcador();hechos[ip]=1;guardar();lista();$('fin').classList.add('ver');$('teclas').innerHTML='';$('explica').textContent='Muy bien, no queda nada por escribir.';$('fin').scrollIntoView({behavior:'smooth',block:'nearest'});}
+ if(escrito===objetivo){
+  const t=L();tfin=Date.now();clearInterval(reloj);const ms=tfin-t0;const c2=clave();const rec=!mejores[c2]||ms<mejores[c2];
+  if(rec){mejores[c2]=ms;guarda(K+'-t',mejores);}
+  const v=Math.round(objetivo.length/(ms/60000));
+  $('resumen').innerHTML=t.resumen(fmt(ms),fallos,v)+(rec?' · <b>'+t.nuevo+'</b>':' · '+t.recAnt+': <b>'+fmt(mejores[c2])+'</b>');
+  marcador();hechos[c2]=1;guarda(K,hechos);lista();
+  $('fin').classList.add('ver');$('teclas').innerHTML='';$('explica').textContent=t.nada;$('fin').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
 }
 function borrar(){
  if(!escrito.length)return;
- if(!error){const m=escrito.match(/\n( +)$/);if(m){escrito=escrito.slice(0,-m[1].length);}}
+ if(!error){const m=escrito.match(/\n( +)$/);if(m)escrito=escrito.slice(0,-m[1].length);}
  escrito=escrito.slice(0,-1);error=false;pintar();
 }
 
@@ -231,26 +264,28 @@ oc.addEventListener('input',()=>{const v=oc.value;oc.value='';for(const c of v)t
 
 let py=null,carga=null;
 const cargar=()=>carga||(carga=loadPyodide().then(p=>py=p));
+const creaCosas=()=>objetivo.includes('makedirs')||objetivo.includes('open(');
 $('ejecutar').addEventListener('click',async()=>{
- const s=$('salida');s.classList.add('ver');s.textContent='Cargando Python… (la primera vez tarda unos segundos)';
- let p;try{p=await cargar();}catch(e){s.textContent='No se ha podido cargar Python. Recarga la página.';return;}
+ const t=L();const s=$('salida');s.classList.add('ver');s.textContent=t.cargando;
+ let p;try{p=await cargar();}catch(e){s.textContent=t.noPy;return;}
  let out='';const dec=new TextDecoder();const cola=$('resp').value.split('\n');let falta=false;
  p.setStdout({write:b=>{out+=dec.decode(b,{stream:true});return b.length;}});p.setStderr({batched:x=>out+=x+'\n'});
  p.setStdin({stdin:()=>{if(!cola.length){falta=true;return null;}const v=cola.shift();out+=v+'\n';return v;}});
- try{await p.runPythonAsync('import os\nos.makedirs("/home/pyodide/practica",exist_ok=True)\nos.chdir("/home/pyodide/practica")');await p.runPythonAsync(objetivo);
-  if(objetivo.includes('makedirs')||objetivo.includes('open(')){out+='\n(En la hoja de práctica, ahora hay: '+p.runPython('import os\n", ".join(sorted(os.listdir()))')+')';}
- }catch(e){out+=falta?'\nFalta una respuesta: escríbela en el cuadro «Respuestas».':'\n'+String(e.message||e).trim().split('\n').pop();}
- s.textContent=out||'(no ha mostrado nada)';
- $('nota').textContent=(objetivo.includes('makedirs')||objetivo.includes('open('))?'Aquí se crea en una carpeta de práctica de la página. En tu PC se creará de verdad, al lado del archivo .py.':'';
+ try{await p.runPythonAsync('import os, shutil\nos.chdir("/")\nshutil.rmtree("/home/pyodide/practica", ignore_errors=True)\nos.makedirs("/home/pyodide/practica")\nos.chdir("/home/pyodide/practica")');await p.runPythonAsync(objetivo);
+  if(creaCosas())out+='\n'+t.hay+p.runPython('import os\n", ".join(sorted(os.listdir()))')+')';
+ }catch(e){out+=falta?'\n'+t.falta:'\n'+String(e.message||e).trim().split('\n').pop();}
+ s.textContent=out||t.vacio;$('nota').textContent=creaCosas()?t.notaPC:'';
 });
 $('copiar').addEventListener('click',()=>{
- const t=objetivo+'\ninput("Pulsa Enter para salir")\n';
- const ok=()=>{$('nota').textContent='Copiado. Pégalo en el Bloc de notas y guárdalo como .py (Tipo: Todos los archivos, Codificación: UTF-8). La última línea es para que la ventana no se cierre sola.';};
- try{navigator.clipboard.writeText(t).then(ok,()=>{$('salida').classList.add('ver');$('salida').textContent=t;$('nota').textContent='Selecciona el texto de arriba y pulsa Ctrl+C.';});}catch(e){$('salida').classList.add('ver');$('salida').textContent=t;}
+ const t=L();const txt=objetivo+'\ninput("'+t.salir+'")\n';
+ const fallo=()=>{$('salida').classList.add('ver');$('salida').textContent=txt;$('nota').textContent=t.selec;};
+ try{navigator.clipboard.writeText(txt).then(()=>{$('nota').textContent=t.copiado;},fallo);}catch(e){fallo();}
 });
 $('otra').addEventListener('click',()=>{empezar(ip);oc.focus();});
 $('progs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){empezar(+b.dataset.p);oc.focus();}});
-empezar(0);
+$('idioma').addEventListener('change',e=>{cfg.lang=e.target.value;guarda(K+'-cfg',cfg);textos();empezar(ip);});
+$('teclado').addEventListener('change',e=>{cfg.kb=e.target.value;guarda(K+'-cfg',cfg);pintar();});
+textos();empezar(0);
 }
 </script>
 </body>
