@@ -129,6 +129,32 @@ kbd{font:600 14px "Red Hat Mono",monospace;border:1px solid var(--linea);border-
     </div>
   </section>
 </main>
+<style>
+.ayb{position:fixed;right:18px;bottom:18px;z-index:50;background:var(--azul);color:var(--hoja);border:0;border-radius:28px;padding:12px 20px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.ayp{position:fixed;right:18px;bottom:80px;z-index:50;width:min(380px,calc(100vw - 36px));height:min(520px,calc(100vh - 120px));background:var(--hoja);border:1px solid var(--linea);border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden}
+.ayp.ver{display:flex}
+.ayh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--linea)}
+.ayh b{font:700 18px "Red Hat Display",sans-serif}
+.ayh button{min-height:36px;padding:4px 12px;border-radius:10px}
+.aym{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.45;white-space:pre-wrap}
+.msg.bot{background:var(--bg);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.yo{background:var(--azul);color:var(--hoja);align-self:flex-end;border-bottom-right-radius:6px}
+.msg code{display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:#0f1626;color:#e3e8f2;font:14px "Red Hat Mono",monospace;white-space:pre}
+.ayc{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.ayc button{min-height:32px;padding:4px 10px;font:500 14px "Red Hat Mono",monospace;border-radius:16px}
+.ayf{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--linea)}
+.ayf input{flex:1;font:16px "Red Hat Text",sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--linea);background:var(--bg);color:var(--ink);min-width:0}
+.ayf button{background:var(--azul);color:var(--hoja);border-color:var(--azul)}
+</style>
+<button class="ayb" id="ayBtn"></button>
+<section class="ayp" id="ayPanel" role="dialog" aria-labelledby="ayTit">
+  <div class="ayh"><b id="ayTit"></b><button id="ayCerrar" aria-label="X">✕</button></div>
+  <div class="aym" id="ayMsgs" aria-live="polite"></div>
+  <div class="ayc" id="ayChips"></div>
+  <form class="ayf" id="ayForm"><input id="ayIn" autocomplete="off"><button id="ayEnv"></button></form>
+</section>
+
 
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
@@ -378,6 +404,88 @@ $('rGuardar').addEventListener('click',async()=>{
  $('rGuardar').disabled=false;
 });
 $('apodo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('rGuardar').click();}});
+// ===== AYUDANTE (chat sencillo, sin IA): busca palabras de Python en lo que escribes =====
+const AYT={
+es:{btn:"? Ayuda",tit:"Ayudante de Python",env:"Enviar",ph:"Escribe una palabra, p. ej. input",
+ hola:"¡Hola! Soy un ayudante sencillo (no soy una IA).\n\nCómo funciona:\n1. Escribe una palabra de Python, por ejemplo «input», o una pregunta como «¿qué es print?».\n2. Te explico qué hace, con un ejemplo.\n3. También puedes pulsar uno de los botones de abajo.\n\nSolo conozco las palabras de los ejercicios y algunas más. No entiendo preguntas largas.",
+ nose:"No conozco esa palabra. Prueba con una palabra de Python, por ejemplo: print, input, for, if, def, lista…",
+ lista:"Palabras que conozco:\n"},
+fr:{btn:"? Aide",tit:"Assistant Python",env:"Envoyer",ph:"Écris un mot, ex. input",
+ hola:"Salut ! Je suis un assistant simple (pas une IA).\n\nComment ça marche :\n1. Écris un mot de Python, par exemple « input », ou une question comme « c'est quoi print ? ».\n2. Je t'explique ce qu'il fait, avec un exemple.\n3. Tu peux aussi cliquer sur un des boutons en bas.\n\nJe connais seulement les mots des exercices et quelques autres. Je ne comprends pas les longues questions.",
+ nose:"Je ne connais pas ce mot. Essaie un mot de Python, par exemple : print, input, for, if, def, liste…",
+ lista:"Les mots que je connais :\n"},
+en:{btn:"? Help",tit:"Python helper",env:"Send",ph:"Type a word, e.g. input",
+ hola:"Hi! I'm a simple helper (not an AI).\n\nHow it works:\n1. Type a Python word, for example \"input\", or a question like \"what is print?\".\n2. I explain what it does, with an example.\n3. You can also tap one of the buttons below.\n\nI only know the words from the exercises and a few more. I don't understand long questions.",
+ nose:"I don't know that word. Try a Python word, for example: print, input, for, if, def, list…",
+ lista:"Words I know:\n"}};
+// [palabras que lo activan], [es, fr, en], ejemplo
+const AYD=[
+[["print"],["Enseña algo en la pantalla.","Affiche quelque chose à l'écran.","Shows something on the screen."],'print("Hola")'],
+[["input"],["Hace una pregunta y espera a que escribas. Lo que escribes llega siempre como texto.","Pose une question et attend que tu écrives. Ta réponse arrive toujours comme du texte.","Asks a question and waits for you to type. Your answer always arrives as text."],'nombre = input("Nombre? ")'],
+[["int"],["Convierte un texto en número entero, para poder sumar o restar.","Transforme un texte en nombre entier, pour pouvoir calculer.","Turns text into a whole number, so you can do maths."],'edad = int("25")'],
+[["str"],["Convierte un número en texto, para poder juntarlo con otro texto.","Transforme un nombre en texte, pour pouvoir le coller à un autre texte.","Turns a number into text, so you can join it to other text."],'"Video " + str(3)'],
+[["float","decimal","décimal"],["Número con decimales, como 2.5.","Nombre à virgule, comme 2.5.","A number with decimals, like 2.5."],'precio = float("2.5")'],
+[["variable","caja","boîte","box"],["Una caja con nombre donde guardas un dato. Se crea con =.","Une boîte avec un nom où tu ranges une donnée. On la crée avec =.","A named box where you keep a value. You make it with =."],'edad = 25'],
+[["=","igual","égal","equals"],["Un = guarda un valor en una caja. Dos == comparan si dos cosas son iguales.","Un = range une valeur dans une boîte. Deux == comparent si deux choses sont égales.","One = stores a value in a box. Two == check if two things are equal."],'x = 5\nif x == 5:\n    print("cinco")'],
+[["if"],["«Si…»: hace algo solo si se cumple una condición. La línea acaba en dos puntos.","« Si… » : fait quelque chose seulement si la condition est vraie. La ligne finit par deux-points.","\"If…\": does something only when a condition is true. The line ends with a colon."],'if edad >= 18:\n    print("adulto")'],
+[["else","sino"],["«Si no…»: lo que pasa cuando el if no se cumple.","« Sinon… » : ce qui se passe quand le if n'est pas vrai.","\"Otherwise…\": what happens when the if is not true."],'else:\n    print("menor")'],
+[["elif"],["«Y si no, si…»: otra condición después de un if.","« Sinon, si… » : une autre condition après un if.","\"Else if…\": another condition after an if."],'elif edad > 12:\n    print("joven")'],
+[["for","bucle","boucle","loop"],["Repite algo para cada cosa de una lista o de un range.","Répète quelque chose pour chaque élément d'une liste ou d'un range.","Repeats something for each item in a list or a range."],'for i in range(3):\n    print(i)'],
+[["while","mientras","tant"],["Repite algo mientras una condición sea verdad.","Répète quelque chose tant qu'une condition est vraie.","Repeats something while a condition is true."],'n = 0\nwhile n < 3:\n    n = n + 1'],
+[["range"],["Crea una serie de números. range(1, 6) da 1, 2, 3, 4 y 5 (el último no entra).","Crée une suite de nombres. range(1, 6) donne 1, 2, 3, 4 et 5 (le dernier n'est pas inclus).","Makes a series of numbers. range(1, 6) gives 1, 2, 3, 4 and 5 (the last one is left out)."],'for i in range(1, 6):\n    print(i)'],
+[["def","funcion","función","fonction","function"],["Crea una función: un trozo de programa con nombre que puedes usar muchas veces.","Crée une fonction : un morceau de programme avec un nom, réutilisable.","Creates a function: a named piece of program you can use many times."],'def saludar(nombre):\n    print("Hola", nombre)'],
+[["return","devolver","renvoyer"],["Devuelve un resultado desde una función.","Renvoie un résultat depuis une fonction.","Gives a result back from a function."],'def doble(n):\n    return n * 2'],
+[["list","lista","liste","[]","corchetes","crochets"],["Una lista guarda varias cosas en orden, entre corchetes [ ]. La primera posición es 0.","Une liste garde plusieurs choses dans l'ordre, entre crochets [ ]. La première position est 0.","A list keeps several things in order, inside [ ]. The first position is 0."],'frutas = ["pera", "uva"]\nprint(frutas[0])'],
+[["append","añadir","ajouter","add"],["Añade una cosa al final de una lista.","Ajoute un élément à la fin d'une liste.","Adds an item at the end of a list."],'frutas.append("kiwi")'],
+[["remove","quitar","enlever"],["Quita una cosa de una lista.","Enlève un élément d'une liste.","Takes an item out of a list."],'numeros.remove(9)'],
+[["sort","ordenar","trier"],["Ordena una lista de menor a mayor.","Trie une liste du plus petit au plus grand.","Sorts a list from smallest to biggest."],'numeros.sort()'],
+[["len","longitud","longueur","length"],["Dice cuántas cosas hay en una lista o cuántas letras tiene un texto.","Dit combien d'éléments il y a dans une liste ou de lettres dans un texte.","Tells how many items are in a list or letters in a text."],'len(["a", "b"])  # 2'],
+[["max","min"],["max() da el más grande y min() el más pequeño.","max() donne le plus grand et min() le plus petit.","max() gives the biggest and min() the smallest."],'max([5, 2, 9])  # 9'],
+[["sum","suma","somme"],["Suma todos los números de una lista.","Additionne tous les nombres d'une liste.","Adds up all the numbers in a list."],'sum([1, 2, 3])  # 6'],
+[["import","os"],["import carga una herramienta extra. «os» sirve para carpetas y archivos.","import charge un outil en plus. « os » sert pour les dossiers et fichiers.","import loads an extra tool. \"os\" is for folders and files."],'import os'],
+[["makedirs","carpeta","dossier","folder"],["os.makedirs crea una carpeta. exist_ok=True evita el error si ya existe.","os.makedirs crée un dossier. exist_ok=True évite l'erreur s'il existe déjà.","os.makedirs makes a folder. exist_ok=True avoids an error if it already exists."],'os.makedirs("Videos", exist_ok=True)'],
+[["open","archivo","fichier","file"],["Abre (o crea) un archivo. «w» es para escribir. Ciérralo con close().","Ouvre (ou crée) un fichier. « w » pour écrire. Ferme-le avec close().","Opens (or creates) a file. \"w\" means write. Close it with close()."],'f = open("nota.txt", "w")\nf.write("hola")\nf.close()'],
+[["%","resto","reste","modulo"],["% da el resto de una división. 7 % 2 da 1.","% donne le reste d'une division. 7 % 2 donne 1.","% gives the remainder of a division. 7 % 2 gives 1."],'print(7 % 2)  # 1'],
+[["*","/","+","-","multiplicar","multiplier"],["+ suma, - resta, * multiplica, / divide.","+ additionne, - soustrait, * multiplie, / divise.","+ adds, - subtracts, * multiplies, / divides."],'print(3 * 4)  # 12'],
+[["comillas","guillemets","quotes","texto","texte","text","string"],["Un texto va entre comillas \" \". Sin comillas, Python cree que es el nombre de una caja.","Un texte va entre guillemets \" \". Sans guillemets, Python pense que c'est le nom d'une boîte.","Text goes inside quotes \" \". Without quotes, Python thinks it's a box name."],'print("Hola")'],
+[[":","dos puntos","deux-points","colon"],["Los dos puntos al final de if, for, while o def avisan de que lo de abajo va con espacios delante.","Les deux-points à la fin de if, for, while ou def disent que la suite est décalée avec des espaces.","The colon after if, for, while or def means the next lines are indented."],'if x > 0:\n    print("positivo")'],
+[["espacios","espacio","sangria","sangría","indentation","espaces","indent"],["Los 4 espacios delante dicen qué líneas van dentro de un if, for o def. Si faltan, hay error.","Les 4 espaces devant disent quelles lignes sont dans un if, for ou def. S'ils manquent, erreur.","The 4 spaces in front show which lines belong inside an if, for or def. Missing them causes an error."],'for i in range(2):\n    print(i)'],
+[["#","comentario","commentaire","comment"],["Lo que va después de # es una nota para ti. Python no lo lee.","Ce qui suit # est une note pour toi. Python ne le lit pas.","Anything after # is a note for you. Python ignores it."],'# esto es una nota'],
+[["true","false","verdadero","falso","vrai","faux","bool"],["True es verdadero y False es falso. Se usan en las condiciones.","True veut dire vrai et False faux. On les utilise dans les conditions.","True and False are used in conditions."],'listo = True'],
+[["and","or","not"],["and: las dos cosas. or: una de las dos. not: lo contrario.","and : les deux. or : l'un des deux. not : le contraire.","and: both. or: either one. not: the opposite."],'if x > 0 and x < 10:'],
+[["error","erreur","syntaxerror","nameerror","fallo"],["Un error dice la línea que falla. Suelen ser: falta un paréntesis, comillas o dos puntos, o una palabra mal escrita.","Une erreur indique la ligne qui ne va pas. Souvent : il manque une parenthèse, des guillemets ou deux-points, ou un mot mal écrit.","An error shows the line that fails. Usually: a missing bracket, quotes or colon, or a misspelled word."],'print("hola"   # falta )'],
+[["py","guardar","enregistrer","save","bloc","notepad"],["Para usar el programa en tu PC: pégalo en el Bloc de notas, guárdalo como nombre.py (Tipo: Todos los archivos) y dale doble clic.","Pour l'utiliser sur ton PC : colle-le dans le Bloc-notes, enregistre-le en nom.py (Type : Tous les fichiers) et double-clique.","To use it on your PC: paste it into Notepad, save as name.py (Save as type: All files) and double-click it."],'saludo.py'],
+];
+const AYI=()=>['es','fr','en'].indexOf(cfg.lang);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function ayBuscar(q){
+ const t=norm(q), pal=t.split(/[^a-z0-9_%=*:#\/+\-\[\]]+/).filter(Boolean);
+ for(const [k,txt,ej] of AYD){ for(const w of k){ const n=norm(w);
+   if(/^[a-z_]+$/.test(n) ? pal.includes(n) : t.includes(n)) return [txt,ej]; } }
+ // palabra parecida, con una letra mal (p. ej. «imput»)
+ const d1=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}}return e+(a.length-i)+(b.length-j)<=1;};
+ for(const p of pal) if(p.length>3) for(const [k,txt,ej] of AYD) for(const w of k){ const n=norm(w); if(n.length>3&&d1(p,n)) return [txt,ej]; }
+ return null;
+}
+function ayMsg(txt,quien,ej){
+ const d=document.createElement('div'); d.className='msg '+quien; d.textContent=txt;
+ if(ej){const c=document.createElement('code'); c.textContent=ej; d.appendChild(c);}
+ $('ayMsgs').appendChild(d); $('ayMsgs').scrollTop=1e9;
+}
+function ayTextos(){
+ const a=AYT[cfg.lang]; $('ayBtn').textContent=a.btn; $('ayTit').textContent=a.tit; $('ayEnv').textContent=a.env; $('ayIn').placeholder=a.ph; $('ayCerrar').setAttribute('aria-label',a.tit);
+ $('ayChips').innerHTML=''; ['print','input','int','for','if','def','return',cfg.lang==='fr'?'liste':cfg.lang==='en'?'list':'lista'].forEach(w=>{const b=document.createElement('button');b.type='button';b.textContent=w;b.onclick=()=>ayPreg(w);$('ayChips').appendChild(b);});
+ $('ayMsgs').innerHTML=''; ayMsg(a.hola,'bot');
+}
+function ayPreg(q){
+ q=q.trim(); if(!q)return; ayMsg(q,'yo'); const r=ayBuscar(q); const a=AYT[cfg.lang];
+ setTimeout(()=>{ if(r) ayMsg(r[0][AYI()],'bot',r[1]); else ayMsg(a.nose,'bot'); },250);
+}
+$('ayBtn').addEventListener('click',()=>{$('ayPanel').classList.toggle('ver'); if($('ayPanel').classList.contains('ver'))$('ayIn').focus();});
+$('ayCerrar').addEventListener('click',()=>$('ayPanel').classList.remove('ver'));
+$('ayForm').addEventListener('submit',e=>{e.preventDefault();ayPreg($('ayIn').value);$('ayIn').value='';});
+$('idioma').addEventListener('change',ayTextos);
+ayTextos();
 textos();empezar(0);
 }
 </script>
