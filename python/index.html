@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escribe Python</title>
+<meta name="claude:search" content="Práctica de escritura de código Python en español, tipo mecanografía. Eliges un programa sencillo y su código aparece en gris claro en una hoja; al escribir encima, cada letra correcta se pone verde y los fallos se marcan en rojo hasta corregirlos. Cada línea trae su explicación y al terminar el programa se puede ejecutar o copiar al Bloc de notas.">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmado, sin prisas, frases cortas en español.
+   IDEA: una hoja de mecanografía: el texto a copiar está en gris y tú lo vas pasando a limpio.
+   PICTURE: la hoja con el código es lo único grande de la pantalla.
+   COLOUR and TYPE: fondo gris azulado suave, hoja blanca, verde para lo bien escrito, rojo solo en el fallo; Red Hat.
+   LAYOUT: fila de programas arriba, hoja en el centro, explicación de la línea debajo. */
+:root{color-scheme:light dark;--bg:light-dark(#e9edf3,#0d1320);--hoja:light-dark(#ffffff,#151d2e);--ink:light-dark(#1d2a44,#e3e8f2);--soft:light-dark(#66728a,#98a3b8);--fantasma:light-dark(#b4bccb,#4a5670);--linea:light-dark(#d6dce6,#26314a);--ok:light-dark(#178a4c,#4fd08b);--mal:#d62f4b;--azul:light-dark(#1f3f7a,#8fb0ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:600 16px "Red Hat Text",sans-serif;border-radius:12px;border:1px solid var(--linea);background:var(--hoja);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.cab{max-width:1000px;margin:0 auto;padding:26px max(4vw,16px) 8px}
+.cab h1{font-size:clamp(28px,4vw,38px)}
+.cab p{margin:6px 0 0;color:var(--soft)}
+.progs{max-width:1000px;margin:0 auto;padding:14px max(4vw,16px);display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
+.progs button{flex:none;scroll-snap-align:start;font-weight:400}
+.progs button.on{background:var(--azul);color:var(--hoja);border-color:var(--azul);font-weight:600}
+.progs button.hecho::after{content:" ✓";color:var(--ok);font-weight:700}
+.progs button.on.hecho::after{color:inherit}
+</style>
+<header class="cab">
+  <h1>Escribe Python</h1>
+  <p>Elige un ejercicio y escribe encima del texto gris. Lo bien escrito se pone verde; si fallas, se marca en rojo. Repite para bajar tu tiempo y que las manos se lo aprendan.</p>
+</header>
+<nav class="progs" id="progs" aria-label="Programas"></nav>
+
+<style>
+.zona{max-width:1000px;margin:0 auto;padding:6px max(4vw,16px) 50px;display:grid;gap:16px}
+.titulo{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.titulo h2{font-size:26px}
+.titulo span{color:var(--soft);font-size:15px}
+.hoja{position:relative;background:var(--hoja);border:1px solid var(--linea);border-radius:18px;padding:22px 24px;min-height:220px;cursor:text;box-shadow:0 1px 0 var(--linea)}
+.hoja.foco{border-color:var(--azul);box-shadow:0 0 0 3px color-mix(in srgb,var(--azul) 25%,transparent)}
+.codigo{font:500 clamp(17px,2.2vw,22px)/1.75 "Red Hat Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;margin:0;color:var(--fantasma)}
+.codigo .b{color:var(--ok)}
+.codigo .m{color:#fff;background:var(--mal);border-radius:3px}
+.codigo .cur{border-left:2px solid var(--azul);margin-left:-1px;animation:parp 1s steps(1) infinite}
+.codigo .salto{color:var(--fantasma);opacity:.6}
+@keyframes parp{50%{border-left-color:transparent}}
+#oculto{position:absolute;opacity:0;left:0;top:0;width:1px;height:1px;border:0;padding:0;resize:none}
+.pulsa{position:absolute;inset:auto 0 10px 0;text-align:center;color:var(--soft);font-size:14px;pointer-events:none}
+</style>
+<main class="zona">
+  <div class="titulo"><h2 id="tit"></h2><span id="cuenta"></span></div>
+  <div class="hoja" id="hoja" tabindex="-1">
+    <pre class="codigo" id="codigo"></pre>
+    <textarea id="oculto" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Escribe aquí"></textarea>
+    <div class="pulsa" id="pulsa">Pulsa en la hoja para empezar a escribir</div>
+  </div>
+
+<style>
+.ayuda{background:var(--hoja);border:1px solid var(--linea);border-radius:18px;padding:18px 22px}
+.ayuda h3{margin:0 0 6px;font:600 15px "Red Hat Text",sans-serif;color:var(--soft)}
+.ayuda p{margin:0;max-width:70ch}
+.aviso{margin-top:12px;padding:10px 14px;border-radius:12px;font-weight:600;display:none}
+.aviso.mal{display:block;background:light-dark(#fde8ec,#3a1520);color:var(--mal)}
+.teclas{margin-top:10px;color:var(--soft);font-size:15px}
+.teclas b{color:var(--ink)}
+kbd{font:600 14px "Red Hat Mono",monospace;border:1px solid var(--linea);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--bg);color:var(--ink)}
+</style>
+  <section class="ayuda" aria-live="polite">
+    <h3 id="lineaN">Qué hace esta línea</h3>
+    <p id="explica"></p>
+    <div class="teclas" id="teclas"></div>
+    <div class="aviso" id="aviso"></div>
+  </section>
+
+<style>
+.fin{display:none;background:var(--hoja);border:1px solid var(--linea);border-radius:18px;padding:20px 22px}
+.fin.ver{display:block}
+.fin h2{font-size:24px;color:var(--ok);margin-bottom:6px}
+.fin label{display:block;margin:12px 0 6px;color:var(--soft);font-size:15px}
+.fin textarea{width:100%;min-height:60px;font:16px "Red Hat Mono",monospace;border:1px solid var(--linea);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn1{background:var(--azul);color:var(--hoja);border-color:var(--azul)}
+.salida{margin-top:12px;background:#0f1626;color:#e3e8f2;border-radius:12px;padding:14px 16px;min-height:60px;white-space:pre-wrap;font:15px/1.6 "Red Hat Mono",monospace;display:none}
+.salida.ver{display:block}
+.nota{color:var(--soft);font-size:15px;margin-top:10px}
+</style>
+  <section class="fin" id="fin">
+    <h2>¡Programa terminado!</h2>
+    <p id="resumen"></p><p>Repítelo para bajar tu tiempo: así las manos lo aprenden solas. También puedes ver qué hace.</p>
+    <label for="resp" id="respL">Respuestas (lo que contestarías cuando el programa pregunte, una por línea)</label>
+    <textarea id="resp" spellcheck="false"></textarea>
+    <div class="btns">
+      <button class="btn1" id="ejecutar">▶ Ver qué hace</button>
+      <button id="copiar">Copiar para el Bloc de notas</button>
+      <button id="otra">Escribirlo otra vez</button>
+    </div>
+    <div class="salida" id="salida"></div>
+    <p class="nota" id="nota"></p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+{
+const P=[
+{n:"Calentamiento: símbolos",ent:"",l:[
+['a = 1',"Igual con un espacio a cada lado. El igual es Mayús + 0."],
+['b = 2',"Otra vez, para que la mano lo recuerde."],
+['print(a + b)',"Paréntesis: Mayús + 8 para abrir y Mayús + 9 para cerrar."],
+['print("hola")',"Comillas: Mayús + 2. Siempre van en pareja."],
+['x = (a + b) * 2',"El asterisco * es multiplicar: Mayús + la tecla +."],
+['if x == 6:',"Dos iguales seguidos es comparar. Los dos puntos son Mayús + punto."],
+['    print("seis")',"Los 4 espacios de delante se ponen solos."]]},
+{n:"Te saluda",ent:"Batata",l:[
+['nombre = input("Cómo te llamas? ")',"input() hace una pregunta y espera tu respuesta. Lo que contestes se guarda en una caja llamada nombre."],
+['print("Hola", nombre)',"print() enseña cosas en la pantalla. La coma separa la palabra «Hola» de lo que hay en la caja nombre."]]},
+{n:"Tu edad en 10 años",ent:"25",l:[
+['edad = input("Que edad tienes? ")',"Pregunta tu edad y la guarda en la caja edad."],
+['edad = int(edad)',"Lo que escribes siempre llega como texto. int() lo convierte en número para poder sumar."],
+['print("Edad dentro de 10:", edad + 10)',"Suma 10 a tu edad y lo enseña."]]},
+{n:"Crear una carpeta",ent:"Mis vídeos",l:[
+['import os',"Carga «os», una herramienta que ya viene con Python para trabajar con carpetas y archivos."],
+['nombre = input("Nombre de la carpeta: ")',"Pregunta cómo quieres llamar a la carpeta."],
+['os.makedirs(nombre, exist_ok=True)',"Crea la carpeta. exist_ok=True significa: si ya existe, no pasa nada, no da error."],
+['print("Carpeta creada:", nombre)',"Avisa de que la carpeta está hecha."]]},
+{n:"Crear 5 carpetas",ent:"",l:[
+['import os',"Carga la herramienta de carpetas."],
+['for i in range(1, 6):',"Repite lo de abajo 5 veces: i valdrá 1, 2, 3, 4 y 5. La línea acaba en dos puntos."],
+['    os.makedirs("Video " + str(i), exist_ok=True)',"(Los 4 espacios se ponen solos.) Crea una carpeta llamada «Video» más el número. str() convierte el número en texto para poder juntarlo."],
+['print("Listo, 5 carpetas creadas")',"Sin espacios delante: se hace una sola vez, al terminar."]]},
+{n:"Tabla de multiplicar",ent:"7",l:[
+['n = int(input("Qué tabla quieres? "))',"Pregunta un número y lo convierte en número en la misma línea."],
+['for i in range(1, 11):',"Repite para i = 1, 2, 3… hasta 10."],
+['    print(n, "x", i, "=", n * i)',"Escribe una línea de la tabla. El asterisco * es multiplicar."]]},
+{n:"¿Par o impar?",ent:"8",l:[
+['n = int(input("Escribe un número: "))',"Pregunta un número."],
+['if n % 2 == 0:',"if significa «si…». % da el resto de dividir. Si el resto entre 2 es 0, el número es par. Dos iguales == es comparar."],
+['    print("Es par")',"Lo que pasa si es par."],
+['else:',"else significa «si no…»."],
+['    print("Es impar")',"Lo que pasa si no es par."]]},
+{n:"Nota del día",ent:"Grabar el vídeo",l:[
+['from datetime import date',"Carga la herramienta para saber la fecha de hoy."],
+['hoy = str(date.today())',"Guarda la fecha de hoy como texto, por ejemplo 2026-12-08."],
+['tarea = input("Qué tienes que hacer hoy? ")',"Pregunta tu tarea."],
+['archivo = open("nota " + hoy + ".txt", "w")',"Crea un archivo de texto con la fecha en el nombre. La «w» significa escribir."],
+['archivo.write(tarea)',"Escribe tu tarea dentro del archivo."],
+['archivo.close()',"Cierra el archivo para que se guarde bien."],
+['print("Guardado en: nota " + hoy + ".txt")',"Avisa de cómo se llama el archivo."]]},
+{n:"Lista de tareas",ent:"Grabar\nEditar\nSubir",l:[
+['tareas = []',"Crea una lista vacía. Una lista guarda varias cosas en orden."],
+['for i in range(3):',"Repite 3 veces."],
+['    tareas.append(input("Tarea: "))',"Pregunta una tarea y la añade a la lista con append."],
+['for t in tareas:',"Ahora recorre la lista, una tarea cada vez."],
+['    print("-", t)',"Enseña cada tarea con un guion delante."]]}
+];
+
+P.forEach(p=>p.l.forEach(x=>{x[0]=x[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡]/g,'');}));
+const K='escribe-py-v1';let hechos={};try{hechos=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
+const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(hechos));}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const TECLA={'=':'<kbd>Mayús</kbd> + <kbd>0</kbd>','(':'<kbd>Mayús</kbd> + <kbd>8</kbd>',')':'<kbd>Mayús</kbd> + <kbd>9</kbd>','"':'<kbd>Mayús</kbd> + <kbd>2</kbd>',':':'<kbd>Mayús</kbd> + <kbd>.</kbd>','*':'<kbd>Mayús</kbd> + <kbd>+</kbd>','%':'<kbd>Mayús</kbd> + <kbd>5</kbd>','[':'<kbd>AltGr</kbd> + la tecla a la derecha de la <kbd>P</kbd>',']':'<kbd>AltGr</kbd> + la tecla de <kbd>+</kbd>','_':'<kbd>Mayús</kbd> + <kbd>-</kbd>','/':'<kbd>Mayús</kbd> + <kbd>7</kbd>','?':'<kbd>Mayús</kbd> + la tecla de <kbd>\'</kbd>','\n':'<kbd>Enter</kbd> (los espacios de la línea siguiente se ponen solos)',' ':'la barra <kbd>Espacio</kbd>',',':'la tecla <kbd>,</kbd>','.':'la tecla <kbd>.</kbd>','+':'la tecla <kbd>+</kbd>','-':'la tecla <kbd>-</kbd>'};
+
+let ip=0,objetivo='',escrito='',error=false,t0=0,tfin=0,fallos=0,reloj=null;let mejores={};try{mejores=JSON.parse(localStorage.getItem(K+'-t')||'{}');}catch(e){}
+const fmt=ms=>{const t=Math.round(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+function marcador(){const ms=t0?((tfin||Date.now())-t0):0;$('cuenta').textContent=`⏱ ${fmt(ms)}  ·  ${fallos} ${fallos===1?'fallo':'fallos'}${mejores[ip]?'  ·  récord '+fmt(mejores[ip]):''}`;}
+
+function lista(){$('progs').innerHTML=P.map((p,i)=>`<button data-p="${i}" class="${i===ip?'on':''} ${hechos[i]?'hecho':''}">${i+1}. ${esc(p.n)}</button>`).join('');}
+function empezar(i){
+ ip=i;objetivo=P[i].l.map(x=>x[0]).join('\n');escrito='';error=false;t0=0;tfin=0;fallos=0;clearInterval(reloj);
+ $('tit').textContent=P[i].n;$('fin').classList.remove('ver');$('salida').classList.remove('ver');$('nota').textContent='';
+ $('resp').value=P[i].ent;const preg=objetivo.includes('input(');$('resp').style.display=preg?'':'none';$('respL').style.display=preg?'':'none';
+ lista();pintar();
+}
+function lineaActual(){return escrito.split('\n').length-1;}
+function pintar(){
+ let h='';const n=escrito.length;
+ for(let k=0;k<objetivo.length;k++){
+  const c=objetivo[k];const vis=c==='\n'?'<span class="salto">↵</span>\n':esc(c);
+  if(k<n){const ok=escrito[k]===c;h+=k===n-1&&!ok?`<span class="m">${c==='\n'?'↵\n':c===' '?'&nbsp;':esc(escrito[k]===' '?'·':escrito[k])}</span>`:`<span class="b">${vis}</span>`;}
+  else if(k===n)h+=`<span class="cur">${vis}</span>`;
+  else h+=vis;
+ }
+ if(n>=objetivo.length&&!error)h+='<span class="cur"> </span>';
+ $('codigo').innerHTML=h;
+ const li=Math.min(lineaActual(),P[ip].l.length-1);
+ $('lineaN').textContent=`Línea ${li+1} de ${P[ip].l.length}: qué hace`;
+ $('explica').textContent=P[ip].l[li][1];
+ const sig=objetivo[error?n-1:n];
+ $('teclas').innerHTML=sig!==undefined&&TECLA[sig]?`Ahora toca <b>${sig==='\n'?'salto de línea':sig===' '?'un espacio':esc(sig)}</b>: ${TECLA[sig]}`:'';
+ const av=$('aviso');
+ if(error){const e=objetivo[n-1];av.className='aviso mal';av.textContent=`Está mal: aquí va ${e===' '?'un espacio':e==='\n'?'un salto de línea (Enter)':'«'+e+'»'}. Borra la letra roja con la tecla Borrar (←) y escríbela bien.`;}
+ else av.className='aviso';
+ marcador();
+}
+function tecla(c){
+ if(error||escrito.length>=objetivo.length)return;
+ if(!t0){t0=Date.now();reloj=setInterval(marcador,500);}
+ escrito+=c;
+ if(c!==objetivo[escrito.length-1]){error=true;fallos++;pintar();return;}
+ if(c==='\n'){while(objetivo[escrito.length]===' ')escrito+=' ';}
+ pintar();
+ if(escrito===objetivo){tfin=Date.now();clearInterval(reloj);const ms=tfin-t0;const rec=!mejores[ip]||ms<mejores[ip];if(rec){mejores[ip]=ms;try{localStorage.setItem(K+'-t',JSON.stringify(mejores));}catch(e){}}
+  const ppm=Math.round(objetivo.length/(ms/60000));
+  $('resumen').innerHTML=`Tiempo: <b>${fmt(ms)}</b> · Fallos: <b>${fallos}</b> · Velocidad: <b>${ppm}</b> letras por minuto${rec?' · <b>¡Nuevo récord!</b>':' · Récord: <b>'+fmt(mejores[ip])+'</b>'}`;marcador();hechos[ip]=1;guardar();lista();$('fin').classList.add('ver');$('teclas').innerHTML='';$('explica').textContent='Muy bien, no queda nada por escribir.';$('fin').scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+function borrar(){
+ if(!escrito.length)return;
+ if(!error){const m=escrito.match(/\n( +)$/);if(m){escrito=escrito.slice(0,-m[1].length);}}
+ escrito=escrito.slice(0,-1);error=false;pintar();
+}
+
+const oc=$('oculto');
+$('hoja').addEventListener('click',()=>oc.focus());
+oc.addEventListener('focus',()=>{$('hoja').classList.add('foco');$('pulsa').style.display='none';});
+oc.addEventListener('blur',()=>{$('hoja').classList.remove('foco');$('pulsa').style.display='';});
+oc.addEventListener('keydown',e=>{
+ if(e.key==='Backspace'){e.preventDefault();borrar();}
+ else if(e.key==='Enter'){e.preventDefault();tecla('\n');}
+ else if(e.key==='Tab'){e.preventDefault();}
+});
+oc.addEventListener('input',()=>{const v=oc.value;oc.value='';for(const c of v)tecla(c==='\r'?'\n':c);});
+
+let py=null,carga=null;
+const cargar=()=>carga||(carga=loadPyodide().then(p=>py=p));
+$('ejecutar').addEventListener('click',async()=>{
+ const s=$('salida');s.classList.add('ver');s.textContent='Cargando Python… (la primera vez tarda unos segundos)';
+ let p;try{p=await cargar();}catch(e){s.textContent='No se ha podido cargar Python. Recarga la página.';return;}
+ let out='';const dec=new TextDecoder();const cola=$('resp').value.split('\n');let falta=false;
+ p.setStdout({write:b=>{out+=dec.decode(b,{stream:true});return b.length;}});p.setStderr({batched:x=>out+=x+'\n'});
+ p.setStdin({stdin:()=>{if(!cola.length){falta=true;return null;}const v=cola.shift();out+=v+'\n';return v;}});
+ try{await p.runPythonAsync('import os\nos.makedirs("/home/pyodide/practica",exist_ok=True)\nos.chdir("/home/pyodide/practica")');await p.runPythonAsync(objetivo);
+  if(objetivo.includes('makedirs')||objetivo.includes('open(')){out+='\n(En la hoja de práctica, ahora hay: '+p.runPython('import os\n", ".join(sorted(os.listdir()))')+')';}
+ }catch(e){out+=falta?'\nFalta una respuesta: escríbela en el cuadro «Respuestas».':'\n'+String(e.message||e).trim().split('\n').pop();}
+ s.textContent=out||'(no ha mostrado nada)';
+ $('nota').textContent=(objetivo.includes('makedirs')||objetivo.includes('open('))?'Aquí se crea en una carpeta de práctica de la página. En tu PC se creará de verdad, al lado del archivo .py.':'';
+});
+$('copiar').addEventListener('click',()=>{
+ const t=objetivo+'\ninput("Pulsa Enter para salir")\n';
+ const ok=()=>{$('nota').textContent='Copiado. Pégalo en el Bloc de notas y guárdalo como .py (Tipo: Todos los archivos, Codificación: UTF-8). La última línea es para que la ventana no se cierre sola.';};
+ try{navigator.clipboard.writeText(t).then(ok,()=>{$('salida').classList.add('ver');$('salida').textContent=t;$('nota').textContent='Selecciona el texto de arriba y pulsa Ctrl+C.';});}catch(e){$('salida').classList.add('ver');$('salida').textContent=t;}
+});
+$('otra').addEventListener('click',()=>{empezar(ip);oc.focus();});
+$('progs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){empezar(+b.dataset.p);oc.focus();}});
+empezar(0);
+}
+</script>
+</body>
+</html>
