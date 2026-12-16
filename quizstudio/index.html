@@ -40,7 +40,8 @@ select.ui{border:1px solid var(--line);background:var(--panel);color:var(--fg);b
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 10px;min-height:42px;font-weight:700;font-size:14px;line-height:1.2;cursor:pointer;text-align:center}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-#fmtGroups{display:flex;flex-direction:column;gap:16px}
+#fmtGroups{display:flex;flex-direction:column;gap:10px}
+#fmtGroups .lbl{margin:8px 0 0}
 .group{display:flex;flex-direction:column;gap:8px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .fcard{display:flex;align-items:center;gap:10px;min-height:64px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;font-weight:700;font-size:14px;line-height:1.25}
@@ -277,15 +278,14 @@ function renderForm() {
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t[el.dataset.t]; });
   /* tipos de quiz en grupos */
   const fg = document.getElementById('fmtGroups'); fg.innerHTML = '';
-  GROUPS.forEach(g => {
-    const wrap = document.createElement('div'); wrap.className = 'group';
-    wrap.innerHTML = `<div class="lbl">${t.g[g]}</div><div class="cards"></div>`;
-    QZ.formats.forEach((f, i) => { if (f.g !== g) return;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'fcard'; b.setAttribute('aria-pressed', st.fmt === i);
-      b.innerHTML = `<span class="ic">${f.ic}</span><span>${esc(f[ui])}</span>`; b.onclick = () => { st.fmt = i; renderAll(); };
-      wrap.querySelector('.cards').appendChild(b); });
-    fg.appendChild(wrap);
-  });
+  const mk = () => { const c = document.createElement('div'); c.className = 'cards'; return c; };
+  const main = mk(), own = mk();
+  QZ.formats.forEach((f, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fcard'; b.setAttribute('aria-pressed', st.fmt === i);
+    b.innerHTML = `<span class="ic">${f.ic}</span><span>${esc(f[ui])}</span>`; b.onclick = () => { st.fmt = i; renderAll(); };
+    (f.own ? own : main).appendChild(b); });
+  const ownLbl = document.createElement('div'); ownLbl.className = 'lbl'; ownLbl.textContent = t.g.own;
+  fg.append(main, ownLbl, own);
   document.getElementById('ownNote').hidden = !QZ.formats[st.fmt].own;
   chips('logoPos', QZ.logoPos, 'logoPos', p => t.lp[p]);
   chips('logoMotion', QZ.logoMotion, 'logoMotion', m => t.lm[m]);
