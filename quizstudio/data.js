@@ -1,20 +1,20 @@
 /* Quiz Video Studio: datos compartidos (página del cliente y página de lectura del código). */
 const QZ = {
   formats: [
-    { id: 'tf', en: 'True or false', es: 'Verdadero o falso', fr: 'Vrai ou faux' },
-    { id: 'abc', en: 'General knowledge (A/B/C)', es: 'Cultura general (A/B/C)', fr: 'Culture générale (A/B/C)' },
-    { id: 'ladder', en: 'Easy to hard (levels)', es: 'De fácil a difícil (niveles)', fr: 'Facile à difficile (niveaux)' },
-    { id: 'flags', en: 'Guess the flag', es: 'Adivina la bandera', fr: 'Devine le drapeau' },
-    { id: 'phone', en: 'Which country is calling? (phone code)', es: '¿Qué país llama? (prefijo)', fr: 'Quel pays appelle ? (indicatif)' },
-    { id: 'distance', en: 'How far is it? (distances)', es: '¿A qué distancia? (distancias)', fr: 'Quelle distance ?' },
-    { id: 'firstlast', en: 'First and last letter', es: 'Primera y última letra', fr: 'Première et dernière lettre' },
-    { id: 'anagram', en: 'Unscramble the word', es: 'Letras desordenadas', fr: 'Lettres mélangées' },
-    { id: 'craft', en: 'What do you craft?', es: '¿Qué se craftea?', fr: 'Qu’est-ce qu’on fabrique ?' },
-    { id: 'bag', en: 'Whose bag is this? (jobs)', es: '¿De quién es la mochila? (oficios)', fr: 'À qui est ce sac ? (métiers)' },
-    { id: 'more', en: 'Which has more?', es: '¿Cuál tiene más?', fr: 'Lequel en a le plus ?' },
-    { id: 'fake', en: 'Which one does not exist?', es: '¿Cuál no existe?', fr: 'Lequel n’existe pas ?' },
-    { id: 'football', en: 'Football players (your images)', es: 'Jugadores de fútbol (tus imágenes)', fr: 'Joueurs de foot (tes images)', own: true },
-    { id: 'anime', en: 'Anime characters (your images)', es: 'Personajes de anime (tus imágenes)', fr: 'Personnages d’anime (tes images)', own: true }
+    { id: 'tf', en: 'True or false', es: 'Verdadero o falso', fr: 'Vrai ou faux', de: 'Wahr oder falsch', pt: 'Verdadeiro ou falso', it: 'Vero o falso', g: 'classic', ic: '✅' },
+    { id: 'abc', en: 'General knowledge (A/B/C)', es: 'Cultura general (A/B/C)', fr: 'Culture générale (A/B/C)', de: 'Allgemeinwissen (A/B/C)', pt: 'Conhecimentos gerais (A/B/C)', it: 'Cultura generale (A/B/C)', g: 'classic', ic: '🧠' },
+    { id: 'ladder', en: 'Easy to hard (levels)', es: 'De fácil a difícil (niveles)', fr: 'Facile à difficile (niveaux)', de: 'Leicht bis schwer (Level)', pt: 'Do fácil ao difícil (níveis)', it: 'Da facile a difficile (livelli)', g: 'classic', ic: '📶' },
+    { id: 'flags', en: 'Guess the flag', es: 'Adivina la bandera', fr: 'Devine le drapeau', de: 'Errate die Flagge', pt: 'Adivinhe a bandeira', it: 'Indovina la bandiera', g: 'geo', ic: '🗺️' },
+    { id: 'phone', en: 'Which country is calling? (phone code)', es: '¿Qué país llama? (prefijo)', fr: 'Quel pays appelle ? (indicatif)', de: 'Welches Land ruft an? (Vorwahl)', pt: 'Que país está ligando? (código)', it: 'Quale paese chiama? (prefisso)', g: 'geo', ic: '📞' },
+    { id: 'distance', en: 'How far is it? (distances)', es: '¿A qué distancia? (distancias)', fr: 'Quelle distance ?', de: 'Wie weit ist es? (Entfernungen)', pt: 'Qual é a distância?', it: 'Quanto è lontano?', g: 'geo', ic: '✈️' },
+    { id: 'firstlast', en: 'First and last letter', es: 'Primera y última letra', fr: 'Première et dernière lettre', de: 'Erster und letzter Buchstabe', pt: 'Primeira e última letra', it: 'Prima e ultima lettera', g: 'words', ic: '🔤' },
+    { id: 'anagram', en: 'Unscramble the word', es: 'Letras desordenadas', fr: 'Lettres mélangées', de: 'Buchstabensalat', pt: 'Letras embaralhadas', it: 'Lettere mescolate', g: 'words', ic: '🔀' },
+    { id: 'craft', en: 'What do you craft?', es: '¿Qué se craftea?', fr: 'Qu’est-ce qu’on fabrique ?', de: 'Was wird gecraftet?', pt: 'O que se fabrica?', it: 'Cosa si crea?', g: 'puzzle', ic: '🛠️' },
+    { id: 'bag', en: 'Whose bag is this? (jobs)', es: '¿De quién es la mochila? (oficios)', fr: 'À qui est ce sac ? (métiers)', de: 'Wessen Tasche ist das? (Berufe)', pt: 'De quem é a mochila? (profissões)', it: 'Di chi è lo zaino? (mestieri)', g: 'puzzle', ic: '🎒' },
+    { id: 'more', en: 'Which has more?', es: '¿Cuál tiene más?', fr: 'Lequel en a le plus ?', de: 'Wer hat mehr?', pt: 'Qual tem mais?', it: 'Quale ne ha di più?', g: 'puzzle', ic: '⚖️' },
+    { id: 'fake', en: 'Which one does not exist?', es: '¿Cuál no existe?', fr: 'Lequel n’existe pas ?', de: 'Was gibt es nicht?', pt: 'Qual não existe?', it: 'Quale non esiste?', g: 'puzzle', ic: '🔍' },
+    { id: 'football', en: 'Football players (your images)', es: 'Jugadores de fútbol (tus imágenes)', fr: 'Joueurs de foot (tes images)', de: 'Fußballspieler (deine Bilder)', pt: 'Jogadores de futebol (suas imagens)', it: 'Calciatori (le tue immagini)', g: 'own', ic: '⚽', own: true },
+    { id: 'anime', en: 'Anime characters (your images)', es: 'Personajes de anime (tus imágenes)', fr: 'Personnages d’anime (tes images)', de: 'Anime-Figuren (deine Bilder)', pt: 'Personagens de anime (suas imagens)', it: 'Personaggi anime (le tue immagini)', g: 'own', ic: '⭐', own: true }
   ],
   themes: [
     { id: 'blue', c: '#1d4ed8', d: '#1e3a8a' }, { id: 'teal', c: '#0f766e', d: '#134e4a' },
@@ -28,12 +28,14 @@ const QZ = {
     { id: 'grey', bg: '#e5e7eb', fg: '#111827', es: 'Gris claro' }, { id: 'navy', bg: '#16213e', fg: '#f8fafc', es: 'Azul noche' }
   ],
   bgTypes: ['solid', 'gradient', 'pattern', 'image'],
-  patterns: ['waves', 'dots', 'stripes', 'circles', 'checker'],
+  patterns: ['waves', 'dots', 'stripes', 'circles', 'checker', 'notebook', 'grid', 'chalk', 'zigzag', 'bubbles', 'plus'],
   logoPos: ['tl', 'tr', 'bl', 'br', 'top', 'bottom'],
   logoMotion: ['still', 'bounce', 'slide', 'fade'],
   langs: [
     { id: 'en', n: 'English' }, { id: 'es', n: 'Español' }, { id: 'fr', n: 'Français' },
-    { id: 'de', n: 'Deutsch' }, { id: 'pt', n: 'Português' }, { id: 'it', n: 'Italiano' }
+    { id: 'de', n: 'Deutsch' }, { id: 'pt', n: 'Português' }, { id: 'it', n: 'Italiano' },
+    { id: 'ar', n: 'العربية' }, { id: 'nl', n: 'Nederlands' }, { id: 'tr', n: 'Türkçe' },
+    { id: 'pl', n: 'Polski' }, { id: 'id', n: 'Bahasa Indonesia' }
   ],
   nq: [5, 7, 10],
   secs: [3, 5, 7, 10],
