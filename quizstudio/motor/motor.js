@@ -3,7 +3,7 @@
 // Lee job.json (tiempos ya calculados por rondas.py). render: window.renderAt(t) -> jpeg dataURL.
 // Formatos: kind 'stages' (silueta → borroso → zoom… y revelado) y kind 'options' (foto + 3 opciones A/B/C).
 import * as THREE from 'three';
-import {I18N, ORDER, FONT} from './i18n.js?v=20261217a';
+import {I18N, ORDER, FONT} from './i18n.js?v=20261217c';
 const P = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));   // opciones elegidas en la página
 const QL = I18N[P.lang] ? P.lang : 'en', FMT = ORDER.includes(P.f) ? P.f : 'tf';
 const FR = ['abc', 'anagram', 'anime', 'bag', 'craft', 'flags', 'football', 'ladder', 'phone', 'tf'];   // tipos con tarjeta real en francés
@@ -14,8 +14,10 @@ const J = await (await fetch(`./f/${FMT}_${QL === 'fr' && FR.includes(FMT) ? 'fr
   J.title = D.t[ORDER.indexOf(FMT)];
   if (OPT[FMT]) r.options = D[OPT[FMT]].slice();
   if (FMT === 'abc') r.ok = 2;
-  if (FMT === 'football' || FMT === 'anime') r.options = [1, 2, 3].map(n => (FMT === 'football' ? D.pl : D.ch) + ' ' + n);
-  r.name = FMT === 'anagram' ? D.an : FMT === 'distance' ? r.name : r.options[r.ok].toLocaleUpperCase(QL);
+  var OWN = ['football', 'anime', 'movie'].includes(FMT), MODE = OWN ? (['clues', 'blur', 'options'].includes(P.om) ? P.om : 'clues') : null, BLUR = OWN && MODE !== 'options';   // pistas o imagen borrosa, sin opciones
+  var WORD = FMT === 'football' ? D.pl : FMT === 'movie' ? D.mv : D.ch;
+  if (OWN) r.options = [1, 2, 3].map(n => WORD + ' ' + n);
+  r.name = BLUR ? WORD.toLocaleUpperCase(QL) + ' ?' : FMT === 'anagram' ? D.an : FMT === 'distance' ? r.name : r.options[r.ok].toLocaleUpperCase(QL);
   J.pal = P.pal || ['#1d4ed8', '#1e3a8a']; J.fondo = P.fondo || 'waves'; J.brand = P.brand || '@YOURCHANNEL'; J.wide = false; }
 const WIDE = !!J.wide; const W = WIDE ? 1920 : 1080, H = WIDE ? 1080 : 1920;   // wide = vídeo largo horizontal
 const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
@@ -65,8 +67,8 @@ if (DRAWN.includes(FMT) && (FMT === 'abc' || QL !== 'en' && !(QL === 'fr' && FR.
   if (FMT === 'fake') { A = mk(g => { paper(g, '#faf5ff'); em(g, '1f50d', 300, 110, 260); em(g, '1f43e', 640, 110, 260); ct(g, CW / 2, 560, D.kc, 120, '#6b21a8', 1000); ct(g, CW / 2, 710, D.ks, 80, '#a855f7', 1000); });
     B = mk(g => { paper(g, '#faf5ff'); em(g, '1f43c', 435, 170, 330); ct(g, CW / 2, 640, D.fk[1].toLocaleUpperCase(QL), 130, '#6b21a8', 1000);
       g.fillStyle = '#dc2626'; g.beginPath(); g.arc(140, 140, 90, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 26; g.lineCap = 'round'; g.beginPath(); g.moveTo(100, 100); g.lineTo(180, 180); g.moveTo(180, 100); g.lineTo(100, 180); g.stroke(); }); }
-  if (FMT === 'football' || FMT === 'anime') A = mk(g => { paper(g, '#e5e7eb'); g.fillStyle = '#9ca3af'; g.beginPath(); g.arc(600, 240, 120, 0, 7); g.fill(); rrp(g, 360, 400, 480, 360, 200); g.fill();
-    if (FMT === 'football') ct(g, 600, 580, '10', 150, '#fff', 300); ct(g, CW / 2, 820, FMT === 'football' ? D.yp : D.yc, 80, '#374151', 1100); });
+  if (FMT === 'football') A = mk(g => { paper(g, '#e5e7eb'); g.fillStyle = '#9ca3af'; g.beginPath(); g.arc(600, 240, 120, 0, 7); g.fill(); rrp(g, 360, 400, 480, 360, 200); g.fill();
+    if (FMT === 'football') ct(g, 600, 580, '10', 150, '#fff', 300); ct(g, CW / 2, 820, D.yp, 80, '#374151', 1100); });
   if (A) { r.img = A; r.rev = B; }
 }
 function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; if (draw) draw(c.getContext('2d'), w, h);
@@ -207,6 +209,33 @@ const cache = {};
 function modeCanvas(ri, mode) { const k = ri + ':' + mode; if (!cache[k]) { const c = document.createElement('canvas'); c.width = PXW; c.height = PXH;
   if (mode === 'rev') renderMode(c.getContext('2d'), {...J.rounds[ri], src: 'photo', focus: [.5, .5], fit: 1}, REVS[ri], INNER[ri % INNER.length], 'full'); else renderMode(c.getContext('2d'), J.rounds[ri], IMGS[ri], INNER[ri % INNER.length], mode); cache[k] = c; } return cache[k]; }
 let lastKey = '';
+// fútbol: pistas inventadas (escudo de club ficticio, bandera, dorsal) que salen una a una
+const CLUE = {}, CEM = {}; const CLUES = FMT === 'movie' ? ['1f680', '1f315', '1f47d'] : ['1f30a', '26a1', '1f5e1'];
+if (OWN && FMT !== 'football') for (const c of CLUES) CEM[c] = await loadImg(`./f/e/${c}.png`);
+function clueCanvas(n) { if (CLUE[n]) return CLUE[n]; const c = document.createElement('canvas'); c.width = PXW; c.height = PXH; const g = c.getContext('2d'); const w = PXW, h = PXH;
+  g.fillStyle = '#eef2f7'; g.fillRect(0, 0, w, h); const tw = w * .29, th = h * .62, y0 = h * .19, gap = (w - 3 * tw) / 4;
+  for (let i = 0; i < 3; i++) { const x = gap + i * (tw + gap); g.save(); rr(g, x, y0, tw, th, 22); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#cbd5e1'; g.stroke(); g.clip();
+    const cx = x + tw / 2, cy = y0 + th / 2;
+    if (i < n && FMT !== 'football') { const es = Math.min(tw, th) * .7; g.drawImage(CEM[CLUES[i]], cx - es / 2, cy - es / 2, es, es); }
+    else if (i >= n) { g.fillStyle = '#94a3b8'; g.font = F(Math.round(tw * .55)); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', cx, cy + 6); }
+    else if (i === 0) { const sw = tw * .62, sh = th * .62, sx = cx - sw / 2, sy = cy - sh / 2;   // escudo inventado
+      g.beginPath(); g.moveTo(sx, sy + 10); g.quadraticCurveTo(sx, sy, sx + 10, sy); g.lineTo(sx + sw - 10, sy); g.quadraticCurveTo(sx + sw, sy, sx + sw, sy + 10); g.lineTo(sx + sw, sy + sh * .55);
+      g.quadraticCurveTo(sx + sw, sy + sh * .85, cx, sy + sh); g.quadraticCurveTo(sx, sy + sh * .85, sx, sy + sh * .55); g.closePath(); g.save(); g.clip();
+      g.fillStyle = '#7c2d12'; g.fillRect(sx, sy, sw, sh); g.fillStyle = '#fbbf24'; for (let k = 1; k < 5; k += 2) g.fillRect(sx + k * sw / 5, sy, sw / 5, sh); g.restore();
+      g.lineWidth = 6; g.strokeStyle = '#1f2937'; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, sy + sh * .4, sw * .2, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#1f2937'; g.font = F(Math.round(sw * .2)); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FC', cx, sy + sh * .41); }
+    else if (i === 1) { const fw = tw * .74, fh = fw * .66, fx = cx - fw / 2, fy = cy - fh / 2;   // bandera
+      g.save(); rr(g, fx, fy, fw, fh, 10); g.clip(); ['#16a34a', '#ffffff', '#dc2626'].forEach((col, k) => { g.fillStyle = col; g.fillRect(fx + k * fw / 3, fy, fw / 3 + 1, fh); }); g.restore();
+      rr(g, fx, fy, fw, fh, 10); g.lineWidth = 4; g.strokeStyle = '#1f2937'; g.stroke(); }
+    else { g.fillStyle = '#1d4ed8'; const jw = tw * .7, jh = th * .5, jx = cx - jw / 2, jy = cy - jh / 2;   // camiseta con dorsal
+      g.beginPath(); g.moveTo(jx + jw * .3, jy); g.lineTo(jx, jy + jh * .2); g.lineTo(jx + jw * .12, jy + jh * .42); g.lineTo(jx + jw * .2, jy + jh * .36); g.lineTo(jx + jw * .2, jy + jh);
+      g.lineTo(jx + jw * .8, jy + jh); g.lineTo(jx + jw * .8, jy + jh * .36); g.lineTo(jx + jw * .88, jy + jh * .42); g.lineTo(jx + jw, jy + jh * .2); g.lineTo(jx + jw * .7, jy); g.closePath();
+      g.save(); g.clip(); g.fillStyle = '#7c2d12'; g.fillRect(jx, jy, jw, jh); g.fillStyle = '#fbbf24'; for (let k = 1; k < 7; k += 2) g.fillRect(jx + k * jw / 7, jy, jw / 7, jh); g.restore();
+      g.lineWidth = 5; g.strokeStyle = '#1f2937'; g.stroke(); g.font = F(Math.round(jw * .42)); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10; g.strokeStyle = '#1f2937'; g.strokeText('10', cx, jy + jh * .62); g.fillStyle = '#fff'; g.fillText('10', cx, jy + jh * .62); }
+    g.restore(); }
+  return CLUE[n] = c; }
+function showClues(n) { const key = 'clue' + n; if (key === lastKey) return; lastKey = key; const g = card.userData.pic.canvas.getContext('2d'); g.clearRect(0, 0, PXW, PXH); g.drawImage(clueCanvas(n), 0, 0); card.userData.pic.needsUpdate = true; }
+
 function showPic(ri, modeA, modeB, k) { const key = ri + modeA + modeB + Math.round(k * 20); if (key === lastKey) return; lastKey = key;
   const g = card.userData.pic.canvas.getContext('2d'); g.globalAlpha = 1; g.clearRect(0, 0, PXW, PXH); g.drawImage(modeCanvas(ri, modeA), 0, 0);
   if (modeB && k > 0) { g.globalAlpha = k; g.drawImage(modeCanvas(ri, modeB), 0, 0); g.globalAlpha = 1; } card.userData.pic.needsUpdate = true; }
@@ -248,11 +277,16 @@ function apply(t) {
     if (t >= r.tBar0 && t < r.tReveal) barP = (t - r.tBar0) / (r.tReveal - r.tBar0);
     const n = NAMES[ri]; n.visible = rv > .35; n.scale.setScalar(eb((rv - .35) / .45) + 1e-4); n.rotation.z = .03 * Math.sin(t * 2);
   } else {
+    if (BLUR) { const k = rv >= 0 ? 1 : 0;
+      if (MODE === 'clues' && rv < 0) showClues(t < r.tBar0 ? 1 : 1 + Math.min(2, Math.floor(3 * (t - r.tBar0) / (r.tReveal - r.tBar0)))); else
+      showPic(ri, 'blur', 'full', k); if (t >= r.tBar0 && t < r.tReveal) barP = (t - r.tBar0) / (r.tReveal - r.tBar0);
+      const n = NAMES[ri]; n.visible = rv > .35; n.scale.setScalar(eb((rv - .35) / .45) + 1e-4); n.rotation.z = .03 * Math.sin(t * 2);
+    } else {
     showPic(ri, rv >= 0.4 && r.rev ? 'rev' : rv >= 0 || !r.blurFirst ? 'full' : (t < r.tBar0 + (r.tReveal - r.tBar0) * .4 ? 'blur' : 'full'), null, 0);
     OPTS[ri].forEach((m, i) => { m.visible = true; const a = r.t0 + .35 + i * .12; m.scale.setScalar(eb((t - a) / .4) * (1 - .12 * tout) + 1e-4);
       m.material.map = m.userData.tx[rv >= 0 ? 1 : 0]; m.rotation.x = rv >= 0 && i === r.ok ? .35 * Math.sin(seg(rv, 0, .5) * Math.PI) : 0;
       m.position.x = m.userData.x; });
-    if (t >= r.tBar0 && t < r.tReveal) barP = (t - r.tBar0) / (r.tReveal - r.tBar0);
+    if (t >= r.tBar0 && t < r.tReveal) barP = (t - r.tBar0) / (r.tReveal - r.tBar0); }
   }
   VOX.forEach((L, k) => L.forEach(g => { const it = g.userData; const at = it.res ? R[k].tReveal + .45 : R[k].t0 + .45 + it.at;
     const on = k === ri && t >= at; g.visible = on; if (on) { const p = eb((t - at) / .35); g.scale.setScalar(p + 1e-4);  } }));
@@ -300,7 +334,7 @@ function sounds(t) { if (!SND) return; const r = J.rounds[0]; const hit = a => p
   if (prevT < 0) { prevT = t; return; }
   if (hit(.05)) send({sfx: 'whoosh', g: .12});
   if (J.kind === 'stages') (r.stages || []).forEach((s, i) => { if (i > 0 && hit(s.t)) send({sfx: 'pop', g: .1}); });
-  else (OPTS[0] || []).forEach((_, i) => { if (hit(r.t0 + .35 + i * .12)) send({sfx: 'pop', g: .08}); });
+  else if (!BLUR) (OPTS[0] || []).forEach((_, i) => { if (hit(r.t0 + .35 + i * .12)) send({sfx: 'pop', g: .08}); });
   if (hit(r.tReveal)) send({sfx: 'pop', g: .3});
   const on = t >= r.tBar0 && t < r.tReveal; if (on !== tickOn) { tickOn = on; send({sfx: 'tick', on}); }
   prevT = t; }

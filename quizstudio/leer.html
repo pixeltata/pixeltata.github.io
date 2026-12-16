@@ -27,7 +27,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px 
 <main>
 <h1>Leer código de pedido</h1>
 <div class="box">
-  <label for="c">Pega aquí el código que te ha mandado el cliente (empieza por QZ5-):</label>
+  <label for="c">Pega aquí el código que te ha mandado el cliente (empieza por QZ6-):</label>
   <textarea id="c" spellcheck="false"></textarea>
   <button class="btn" id="go">Leer código</button>
   <div id="msg"></div>
@@ -39,11 +39,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px 
   <button class="btn" id="cp">Copiar datos</button>
 </div>
 </main>
-<script src="data.js?v=20261217a"></script>
+<script src="data.js?v=20261217c"></script>
 <script>
 const ES = {bg:{solid:'Color liso',gradient:'Degradado suave',pattern:'Fondo animado',image:'Imagen del cliente (la manda en el pedido)'},
   pat:{waves:'Ondas',dots:'Puntos',stripes:'Rayas',circles:'Círculos',checker:'Cuadros',notebook:'Cuaderno',grid:'Cuadrícula',chalk:'Pizarra',zigzag:'Zigzag',bubbles:'Burbujas',rays:'Rayos',hex:'Hexágonos',diamonds:'Rombos'},
   lp:{tl:'Arriba izquierda',tr:'Arriba derecha',bl:'Abajo izquierda',br:'Abajo derecha',top:'Arriba centro',bottom:'Abajo centro',left:'Lateral izquierdo, en vertical (con el nombre)',right:'Lateral derecho, en vertical (con el nombre)',sides:'Los dos laterales, en vertical (con el nombre)'},
+  om:{clues:'Pistas: 3 emojis, sin opciones',blur:'Imagen borrosa hasta la respuesta, sin opciones',options:'Con 3 opciones A/B/C'},
   ts:{white:'Cartel blanco',color:'Cartel del color del tema',dark:'Cartel oscuro',none:'Sin cartel (solo texto)'},
   ls:{rounded:'Cuadrado con bordes redondeados',circle:'Redondo'},
   lm:{still:'Quieto',bounce:'Rebote suave',slide:'Deslizar',fade:'Aparecer y desaparecer',corners:'De esquina en esquina (aparece y desaparece)'},
@@ -58,6 +59,7 @@ function leer() {
     ['Nombre del canal', s.name || '(sin nombre)'],
     ['Logo', s.hasLogo ? 'Sí: pedir el archivo en el pedido' : 'No subió logo'],
     ['Posición del logo', ES.lp[QZ.logoPos[s.logoPos]]],
+    ['Modo (fútbol/anime/películas)', f.own ? (f.id === 'football' && s.ownMode === 0 ? 'Pistas: escudo, país y dorsal (camiseta con los colores del equipo), sin opciones' : ES.om[QZ.ownMode[s.ownMode]]) : '—'],
     ['Cartel del título', ES.ts[QZ.titleStyle[s.titleStyle]]],
     ['Color del título', '<span style="display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #999;vertical-align:middle;background:' + QZ.titleColors[s.titleColor] + '"></span> ' + QZ.titleColors[s.titleColor]],
     ['Forma del logo', ES.ls[QZ.logoShape[s.logoShape]]],
@@ -75,7 +77,7 @@ function leer() {
   ];
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   document.getElementById('tbl').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${a.startsWith('Color') ? b : esc(b)}</td></tr>`).join('');
-  const data = {formato: f.id, nombre_canal: s.name, logo: !!s.hasLogo, logo_posicion: QZ.logoPos[s.logoPos], logo_movimiento: QZ.logoMotion[s.logoMotion], logo_forma: QZ.logoShape[s.logoShape], titulo_cartel: QZ.titleStyle[s.titleStyle], titulo_color: QZ.titleColors[s.titleColor],
+  const data = {formato: f.id, nombre_canal: s.name, logo: !!s.hasLogo, logo_posicion: QZ.logoPos[s.logoPos], logo_movimiento: QZ.logoMotion[s.logoMotion], logo_forma: QZ.logoShape[s.logoShape], modo_imagenes: f.own ? QZ.ownMode[s.ownMode] : null, titulo_cartel: QZ.titleStyle[s.titleStyle], titulo_color: QZ.titleColors[s.titleColor],
     fondo: bt, patron: bt === 'pattern' ? QZ.patterns[s.pattern] : null, color_principal: th.c, color_oscuro: th.d, tarjeta: cd.bg, texto_tarjeta: cd.fg,
     idioma: QZ.langs[s.lang].id, voz: QZ.voices[s.voice].id, duracion: QZ.durs[s.dur], preguntas: qzFit(f.id, QZ.durs[s.dur], QZ.secs[s.secs]).n, segundos: QZ.secs[s.secs], videos: QZ.pkgs[s.pkg], musica: false, imagenes_del_cliente: !!f.own};
   document.getElementById('json').textContent = JSON.stringify(data, null, 1);

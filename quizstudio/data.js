@@ -14,7 +14,8 @@ const QZ = {
     { id: 'more', en: 'Which has more?', es: '¿Cuál tiene más?', fr: 'Lequel en a le plus ?', de: 'Wer hat mehr?', pt: 'Qual tem mais?', it: 'Quale ne ha di più?', g: 'puzzle', ic: '⚖️' },
     { id: 'fake', en: 'Which one does not exist?', es: '¿Cuál no existe?', fr: 'Lequel n’existe pas ?', de: 'Was gibt es nicht?', pt: 'Qual não existe?', it: 'Quale non esiste?', g: 'puzzle', ic: '🔍' },
     { id: 'football', en: 'Football players (your images)', es: 'Jugadores de fútbol (tus imágenes)', fr: 'Joueurs de foot (tes images)', de: 'Fußballspieler (deine Bilder)', pt: 'Jogadores de futebol (suas imagens)', it: 'Calciatori (le tue immagini)', g: 'own', ic: '⚽', own: true },
-    { id: 'anime', en: 'Anime characters (your images)', es: 'Personajes de anime (tus imágenes)', fr: 'Personnages d’anime (tes images)', de: 'Anime-Figuren (deine Bilder)', pt: 'Personagens de anime (suas imagens)', it: 'Personaggi anime (le tue immagini)', g: 'own', ic: '⭐', own: true }
+    { id: 'anime', en: 'Anime characters (your images)', es: 'Personajes de anime (tus imágenes)', fr: 'Personnages d’anime (tes images)', de: 'Anime-Figuren (deine Bilder)', pt: 'Personagens de anime (suas imagens)', it: 'Personaggi anime (le tue immagini)', g: 'own', ic: '⭐', own: true },
+    { id: 'movie', en: 'Movies (your images)', es: 'Películas (tus imágenes)', fr: 'Films (tes images)', de: 'Filme (deine Bilder)', pt: 'Filmes (suas imagens)', it: 'Film (le tue immagini)', g: 'own', ic: '🎬', own: true }
   ],
   themes: [
     { id: 'blue', c: '#1d4ed8', d: '#1e3a8a' }, { id: 'teal', c: '#0f766e', d: '#134e4a' },
@@ -32,6 +33,7 @@ const QZ = {
   logoPos: ['tl', 'tr', 'bl', 'br', 'top', 'bottom', 'left', 'right', 'sides'],
   logoMotion: ['still', 'bounce', 'slide', 'fade', 'corners'],
   logoShape: ['rounded', 'circle'],
+  ownMode: ['clues', 'blur', 'options'],
   titleStyle: ['white', 'color', 'dark', 'none'],
   titleColors: ['#f43f5e', '#f59e0b', '#facc15', '#22c55e', '#0ea5e9', '#8b5cf6', '#ffffff'],
   langs: [
@@ -52,7 +54,7 @@ const QZ = {
   extra: {tf: 5, abc: 4.5, ladder: 4.5, distance: 4.5, more: 4.5, fake: 4.5},
   pkgs: [1, 5, 10],
   /* orden fijo de los campos dentro del código */
-  fields: ['fmt', 'theme', 'card', 'bgType', 'pattern', 'logoPos', 'logoMotion', 'lang', 'dur', 'secs', 'pkg', 'hasLogo', 'voice', 'logoShape', 'titleStyle', 'titleColor'],
+  fields: ['fmt', 'theme', 'card', 'bgType', 'pattern', 'logoPos', 'logoMotion', 'lang', 'dur', 'secs', 'pkg', 'hasLogo', 'voice', 'logoShape', 'titleStyle', 'titleColor', 'ownMode'],
   D36: '0123456789abcdefghijklmnopqrstuvwxyz'
 };
 
@@ -62,7 +64,7 @@ function qzEncode(s) {
   const name = (s.name || '').trim();
   const b = name ? btoa(String.fromCharCode(...new TextEncoder().encode(name))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '';
   body += QZ.D36[qzSum(body, b)];
-  return 'QZ5-' + body.toUpperCase() + (b ? '-' + b : '');
+  return 'QZ6-' + body.toUpperCase() + (b ? '-' + b : '');
 }
 
 /* cuántas preguntas caben en la duración elegida (5 s de inicio y final) */
@@ -78,13 +80,13 @@ function qzSum(body, nameB64) {
 /* código -> opciones (o null si no es válido) */
 function qzDecode(code) {
   code = (code || '').trim();
-  const m = code.match(/^QZ5-([0-9A-Za-z]{17})(?:-([A-Za-z0-9_-]+))?$/);
+  const m = code.match(/^QZ6-([0-9A-Za-z]{18})(?:-([A-Za-z0-9_-]+))?$/);
   if (!m) return null;
-  const body = m[1].toLowerCase(); const vals = [...body.slice(0, 16)].map(ch => QZ.D36.indexOf(ch));
-  if (QZ.D36[qzSum(body.slice(0, 16), m[2] || '')] !== body[16]) return null;
+  const body = m[1].toLowerCase(); const vals = [...body.slice(0, 17)].map(ch => QZ.D36.indexOf(ch));
+  if (QZ.D36[qzSum(body.slice(0, 17), m[2] || '')] !== body[17]) return null;
   const s = {}; QZ.fields.forEach((k, i) => s[k] = vals[i]);
   const lim = { fmt: QZ.formats.length, theme: QZ.themes.length, card: QZ.cards.length, bgType: QZ.bgTypes.length, pattern: QZ.patterns.length,
-    logoPos: QZ.logoPos.length, logoMotion: QZ.logoMotion.length, lang: QZ.langs.length, dur: QZ.durs.length, secs: QZ.secs.length, pkg: QZ.pkgs.length, hasLogo: 2, voice: QZ.voices.length, logoShape: QZ.logoShape.length, titleStyle: QZ.titleStyle.length, titleColor: QZ.titleColors.length };
+    logoPos: QZ.logoPos.length, logoMotion: QZ.logoMotion.length, lang: QZ.langs.length, dur: QZ.durs.length, secs: QZ.secs.length, pkg: QZ.pkgs.length, hasLogo: 2, voice: QZ.voices.length, logoShape: QZ.logoShape.length, titleStyle: QZ.titleStyle.length, titleColor: QZ.titleColors.length, ownMode: QZ.ownMode.length };
   for (const k in lim) if (!(s[k] >= 0 && s[k] < lim[k])) return null;
   s.name = '';
   if (m[2]) {
