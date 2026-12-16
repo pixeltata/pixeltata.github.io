@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz Video Studio</title>
+<meta name="description" content="Design your custom quiz video and see a live preview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ec;--panel:#ffffff;--fg:#1d1b18;--muted:#5d574e;--line:#e4ddd2;--accent:#0f766e;--accent-fg:#ffffff;--soft:#e6f2f0;--warn:#fff4dc;--warn-line:#e8c77a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171614;--panel:#22201d;--fg:#f3efe8;--muted:#b8b0a4;--line:#38342e;--accent:#3fb3a6;--accent-fg:#0d1f1d;--soft:#1f3532;--warn:#3a2f17;--warn-line:#8a6a2a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171614;--panel:#22201d;--fg:#f3efe8;--muted:#b8b0a4;--line:#38342e;--accent:#3fb3a6;--accent-fg:#0d1f1d;--soft:#1f3532;--warn:#3a2f17;--warn-line:#8a6a2a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font:22px 'Lilita One',system-ui}
+.brand b{font:24px 'Lilita One',system-ui;letter-spacing:.3px}
+.langs{display:flex;gap:6px}
+.langs button{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:6px 12px;font:700 14px Nunito,system-ui;cursor:pointer}
+.langs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.hero{margin:18px 0 22px;max-width:62ch}
+.hero h1{font:clamp(28px,5vw,40px)/1.1 'Lilita One',system-ui;margin:0 0 8px;text-wrap:balance}
+.hero p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.previewCol{order:-1}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:18px}
+.step{display:flex;flex-direction:column;gap:8px}
+.step h2{margin:0;font:800 15px Nunito,system-ui;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.step h2 span{width:24px;height:24px;border-radius:999px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:7px 13px;font:700 14px Nunito,system-ui;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:38px;height:38px;border-radius:12px;border:3px solid transparent;cursor:pointer;outline:1px solid var(--line)}
+.sw[aria-pressed="true"]{border-color:var(--fg)}
+input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:10px 12px;font:600 16px Nunito,system-ui}
+.file{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.file label{border:1px dashed var(--accent);color:var(--accent);border-radius:12px;padding:8px 14px;font-weight:800;cursor:pointer}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.small{font-size:13px;color:var(--muted)}
+.note{background:var(--warn);border:1px solid var(--warn-line);border-radius:14px;padding:10px 12px;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+.previewCol{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px;align-items:center}
+@media (max-width:860px){.previewCol{position:static}}
+.phone{width:min(320px,82vw);aspect-ratio:9/16;max-width:100%;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 10px 30px #0003;border:6px solid #1d1b18}
+.pvlabel{font-size:13px;color:var(--muted);text-align:center}
+.out{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:24px;display:flex;flex-direction:column;gap:12px}
+.out h2{margin:0;font:24px 'Lilita One',system-ui}
+.codebox{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.codebox code{flex:1 1 260px;min-width:0;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font:700 17px ui-monospace,SFMono-Regular,Consolas,monospace}
+.btn{border:0;background:var(--accent);color:var(--accent-fg);border-radius:12px;padding:12px 18px;font:800 15px Nunito,system-ui;cursor:pointer}
+.summary{display:flex;flex-wrap:wrap;gap:6px}
+.summary span{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+footer{margin-top:28px;font-size:13px;color:var(--muted)}
+ol.how{margin:0;padding-left:20px}
+/* ---------- vista previa del vídeo ---------- */
+.v{position:absolute;inset:0;font-family:'Lilita One',system-ui;color:#fff;overflow:hidden}
+.v .bgl{position:absolute;inset:-60px}
+.v .title{position:absolute;left:17%;right:17%;top:7%;background:#fff;color:var(--vc);border:3px solid #1d1b18;border-radius:16px;text-align:center;padding:6px 8px;font-size:clamp(13px,5.2cqw,19px);line-height:1.1}
+.v .counter{position:absolute;left:50%;transform:translateX(-50%);top:16.5%;background:#0007;border-radius:999px;padding:2px 12px;font-size:12px}
+.v .cardx{position:absolute;left:13%;right:13%;top:22%;height:24%;border-radius:18px;background:var(--cb);color:var(--cf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;box-shadow:0 6px 0 #0003;transition:transform .45s}
+.v .cardx.flip{transform:rotateY(90deg)}
+.v .big{font-size:clamp(26px,11cqw,42px);line-height:1}
+.v .q{font-family:Nunito,system-ui;font-weight:800;font-size:clamp(11px,4.2cqw,15px);line-height:1.2}
+.v .opts{position:absolute;left:9%;right:9%;top:49%;display:flex;flex-direction:column;gap:7px}
+.v .opt{background:#fff;color:#1d1b18;border:2px solid #1d1b18;border-radius:999px;padding:5px 12px;font-size:clamp(12px,4.6cqw,16px);display:flex;gap:8px;transition:background .3s,opacity .3s}
+.v .opt.ok{background:#22c55e;color:#fff}
+.v .opt.no{opacity:.55}
+.v .bar{position:absolute;left:9%;right:9%;top:77%;height:12px;border-radius:999px;background:#0006;border:2px solid #fff;overflow:hidden}
+.v .bar i{display:block;height:100%;width:100%;background:#facc15;border-radius:999px;transform-origin:left}
+.v .brandp{position:absolute;left:50%;transform:translateX(-50%);bottom:9%;background:#0008;border-radius:999px;padding:3px 12px;font-size:11px;letter-spacing:.5px;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis}
+.v .logo{position:absolute;width:13%;aspect-ratio:1;display:grid;place-items:center;z-index:5}
+.v .logo img{max-width:100%;max-height:100%;border-radius:10px}
+.v .logo .ph{width:100%;height:100%;border-radius:12px;border:2px dashed #fffa;display:grid;place-items:center;font-size:9px;font-family:Nunito,system-ui;font-weight:800;text-align:center;background:#0003}
+.v .tiles{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.v .tile{width:clamp(18px,8cqw,30px);aspect-ratio:1;border-radius:8px;background:var(--vc);color:#fff;display:grid;place-items:center;font-size:clamp(12px,5cqw,18px)}
+.v .tile.h{opacity:.35}
+.v .tile.g{background:#16a34a}
+.v .sil{width:34%;max-width:90px}
+.v .x{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:999px;background:#dc2626;color:#fff;display:grid;place-items:center;font-size:16px}
+.v .flag{width:60px;height:40px;border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle;box-shadow:0 0 0 1px #0002}
+.phone{container-type:inline-size}
+@keyframes l-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes l-slide{0%{transform:translateX(-140%)}15%,85%{transform:translateX(0)}100%{transform:translateX(-140%)}}
+@keyframes l-fade{0%,100%{opacity:0}20%,80%{opacity:1}}
+@keyframes p-move{to{background-position:var(--pm)}}
+@media (prefers-reduced-motion:reduce){.v *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="mark">Q</div><b>Quiz Video Studio</b></div>
+    <div class="langs" role="group" aria-label="Language">
+      <button data-ui="en" aria-pressed="true">EN</button><button data-ui="es">ES</button><button data-ui="fr">FR</button>
+    </div>
+  </header>
+  <section class="hero">
+    <h1 data-t="h1"></h1>
+    <p data-t="sub"></p>
+  </section>
+
+  <div class="grid">
+    <div class="panel" id="form">
+      <div class="step"><h2><span>1</span><b data-t="s1"></b></h2><div class="chips" id="fmt"></div><div class="note" id="ownNote" hidden data-t="own"></div></div>
+      <div class="step"><h2><span>2</span><b data-t="s2"></b></h2><input type="text" id="name" maxlength="30" autocomplete="off"><div class="small" data-t="s2n"></div></div>
+      <div class="step"><h2><span>3</span><b data-t="s3"></b></h2>
+        <div class="file"><label><span data-t="upLogo"></span><input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label><button class="chip" id="logoClear" hidden data-t="remove"></button></div>
+        <div class="small" data-t="logoNote"></div>
+        <div class="row2"><div><div class="small" data-t="pos"></div><div class="chips" id="logoPos"></div></div><div><div class="small" data-t="mot"></div><div class="chips" id="logoMotion"></div></div></div>
+      </div>
+      <div class="step"><h2><span>4</span><b data-t="s4"></b></h2><div class="chips" id="bgType"></div><div class="chips" id="pattern"></div>
+        <div class="file" id="bgFileRow" hidden><label><span data-t="upBg"></span><input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp"></label></div></div>
+      <div class="step"><h2><span>5</span><b data-t="s5"></b></h2>
+        <div class="small" data-t="mainCol"></div><div class="swatches" id="theme"></div>
+        <div class="small" data-t="cardCol"></div><div class="swatches" id="card"></div></div>
+      <div class="step"><h2><span>6</span><b data-t="s6"></b></h2>
+        <div class="small" data-t="qlang"></div><div class="chips" id="lang"></div>
+        <div class="row2"><div><div class="small" data-t="nq"></div><div class="chips" id="nq"></div></div><div><div class="small" data-t="secs"></div><div class="chips" id="secs"></div></div></div></div>
+      <div class="step"><h2><span>7</span><b data-t="s7"></b></h2><div class="chips" id="pkg"></div><div class="small" data-t="pkgNote"></div></div>
+      <div class="note" data-t="music"></div>
+    </div>
+    <div class="previewCol">
+      <div class="phone" id="phone"></div>
+      <div class="pvlabel" data-t="pv"></div>
+    </div>
+  </div>
+
+  <section class="out">
+    <h2 data-t="outH"></h2>
+    <div class="summary" id="summary"></div>
+    <div class="codebox"><code id="code"></code><button class="btn" id="copy" data-t="copy"></button></div>
+    <ol class="how"><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li></ol>
+  </section>
+  <footer data-t="foot"></footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+const T = {
+ en:{h1:'Design your quiz video',sub:'Pick the style, see the live preview, then copy your code into your Fiverr order. No payment and no contact here: everything happens on Fiverr.',
+  s1:'Quiz type',own:'For football players, club crests or anime characters you send us the images in your Fiverr order. These images belong to their owners (clubs, players, studios), so we can only use the ones you provide and have the right to use. The preview shows placeholders.',
+  s2:'Channel or brand name',s2n:'Shown at the bottom of every video.',s3:'Your logo',upLogo:'Upload logo',remove:'Remove',logoNote:'Only for the preview: it stays in your browser and is not uploaded anywhere. Send the logo file in your Fiverr order.',
+  pos:'Position',mot:'Movement',s4:'Background',upBg:'Upload background image',s5:'Colors',mainCol:'Main color',cardCol:'Card color',s6:'Questions',qlang:'Language of the questions',nq:'Number of questions',secs:'Seconds per question',
+  s7:'How many videos?',pkgNote:'These match the 3 packages on Fiverr.',music:'No background music: our videos only have sound effects (timer, pop, reveal). If you want music, you can add it yourself.',
+  pv:'Live preview (example questions)',outH:'Your design code',copy:'Copy code',copied:'Copied!',
+  how1:'Copy this code.',how2:'Paste it in your Fiverr order message.',how3:'Attach your logo (and your own images, if any) to the Fiverr order.',
+  foot:'Example images: simple drawn flags and your device’s emoji. No club crests or real faces are used as examples.',
+  bg:{solid:'Solid color',gradient:'Soft gradient',pattern:'Animated pattern',image:'Your image'},
+  pat:{waves:'Waves',dots:'Dots',stripes:'Stripes',circles:'Circles',checker:'Checker'},
+  lp:{tl:'Top left',tr:'Top right',bl:'Bottom left',br:'Bottom right',top:'Top',bottom:'Bottom'},
+  lm:{still:'Still',bounce:'Soft bounce',slide:'Slide in',fade:'Fade in/out'},
+  vid:n=>n===1?'1 video':n+' videos',logo:'YOUR LOGO',yours:'YOUR IMAGE',end:'COMMENT YOUR SCORE!'},
+ es:{h1:'Diseña tu vídeo de quiz',sub:'Elige el estilo, mira la vista previa en directo y copia tu código en el pedido de Fiverr. Aquí no se paga ni se contacta: todo se hace en Fiverr.',
+  s1:'Tipo de quiz',own:'Para jugadores de fútbol, escudos de clubes o personajes de anime, nos mandas tú las imágenes en el pedido de Fiverr. Esas imágenes son de sus dueños (clubes, jugadores, estudios), así que solo podemos usar las que tú nos des y tengas derecho a usar. La vista previa muestra imágenes de ejemplo.',
+  s2:'Nombre del canal o marca',s2n:'Sale abajo en cada vídeo.',s3:'Tu logo',upLogo:'Subir logo',remove:'Quitar',logoNote:'Solo para la vista previa: se queda en tu navegador y no se sube a ningún sitio. Manda el archivo del logo en tu pedido de Fiverr.',
+  pos:'Posición',mot:'Movimiento',s4:'Fondo',upBg:'Subir imagen de fondo',s5:'Colores',mainCol:'Color principal',cardCol:'Color de las tarjetas',s6:'Preguntas',qlang:'Idioma de las preguntas',nq:'Número de preguntas',secs:'Segundos por pregunta',
+  s7:'¿Cuántos vídeos?',pkgNote:'Son los 3 paquetes de Fiverr.',music:'Sin música de fondo: nuestros vídeos solo llevan efectos de sonido (tiempo, pop, respuesta). Si quieres música, la puedes añadir tú.',
+  pv:'Vista previa en directo (preguntas de ejemplo)',outH:'Tu código de diseño',copy:'Copiar código',copied:'¡Copiado!',
+  how1:'Copia este código.',how2:'Pégalo en el mensaje de tu pedido de Fiverr.',how3:'Adjunta tu logo (y tus imágenes, si las hay) en el pedido de Fiverr.',
+  foot:'Imágenes de ejemplo: banderas dibujadas y los emojis de tu dispositivo. No usamos escudos de clubes ni caras reales como ejemplo.',
+  bg:{solid:'Color liso',gradient:'Degradado suave',pattern:'Fondo animado',image:'Tu imagen'},
+  pat:{waves:'Ondas',dots:'Puntos',stripes:'Rayas',circles:'Círculos',checker:'Cuadros'},
+  lp:{tl:'Arriba izq.',tr:'Arriba der.',bl:'Abajo izq.',br:'Abajo der.',top:'Arriba',bottom:'Abajo'},
+  lm:{still:'Quieto',bounce:'Rebote suave',slide:'Deslizar',fade:'Aparecer y desaparecer'},
+  vid:n=>n===1?'1 vídeo':n+' vídeos',logo:'TU LOGO',yours:'TU IMAGEN',end:'¡COMENTA TU RESULTADO!'},
+ fr:{h1:'Crée ta vidéo quiz',sub:'Choisis le style, regarde l’aperçu en direct puis copie ton code dans ta commande Fiverr. Aucun paiement ni contact ici : tout se passe sur Fiverr.',
+  s1:'Type de quiz',own:'Pour les joueurs de foot, les logos de clubs ou les personnages d’anime, tu nous envoies les images dans ta commande Fiverr. Ces images appartiennent à leurs propriétaires (clubs, joueurs, studios) : on peut seulement utiliser celles que tu fournis et que tu as le droit d’utiliser. L’aperçu montre des images d’exemple.',
+  s2:'Nom de la chaîne ou de la marque',s2n:'Affiché en bas de chaque vidéo.',s3:'Ton logo',upLogo:'Ajouter le logo',remove:'Retirer',logoNote:'Seulement pour l’aperçu : il reste dans ton navigateur et n’est envoyé nulle part. Envoie le fichier du logo dans ta commande Fiverr.',
+  pos:'Position',mot:'Mouvement',s4:'Fond',upBg:'Ajouter une image de fond',s5:'Couleurs',mainCol:'Couleur principale',cardCol:'Couleur des cartes',s6:'Questions',qlang:'Langue des questions',nq:'Nombre de questions',secs:'Secondes par question',
+  s7:'Combien de vidéos ?',pkgNote:'Ce sont les 3 offres Fiverr.',music:'Pas de musique de fond : nos vidéos ont seulement des effets sonores (chrono, pop, réponse). Si tu veux de la musique, tu peux l’ajouter toi-même.',
+  pv:'Aperçu en direct (questions d’exemple)',outH:'Ton code de design',copy:'Copier le code',copied:'Copié !',
+  how1:'Copie ce code.',how2:'Colle-le dans le message de ta commande Fiverr.',how3:'Joins ton logo (et tes images, s’il y en a) à la commande Fiverr.',
+  foot:'Images d’exemple : drapeaux dessinés et emoji de ton appareil. Aucun logo de club ni visage réel en exemple.',
+  bg:{solid:'Couleur unie',gradient:'Dégradé doux',pattern:'Motif animé',image:'Ton image'},
+  pat:{waves:'Vagues',dots:'Points',stripes:'Rayures',circles:'Cercles',checker:'Damier'},
+  lp:{tl:'Haut gauche',tr:'Haut droite',bl:'Bas gauche',br:'Bas droite',top:'Haut',bottom:'Bas'},
+  lm:{still:'Fixe',bounce:'Rebond doux',slide:'Glisser',fade:'Apparaître/disparaître'},
+  vid:n=>n===1?'1 vidéo':n+' vidéos',logo:'TON LOGO',yours:'TON IMAGE',end:'DIS TON SCORE EN COMMENTAIRE !'}
+};
+/* banderas sencillas dibujadas (no imágenes de terceros) */
+const FL = {
+ fr:'<svg viewBox="0 0 3 2" class="flag"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ed2939"/></svg>',
+ it:'<svg viewBox="0 0 3 2" class="flag"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
+ jp:'<svg viewBox="0 0 3 2" class="flag"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>'
+};
+const SIL = '<svg class="sil" viewBox="0 0 100 110"><circle cx="50" cy="32" r="22" fill="currentColor" opacity=".35"/><path d="M10 108c4-30 20-44 40-44s36 14 40 44z" fill="currentColor" opacity=".35"/></svg>';
+/* preguntas de ejemplo (en / es / fr). card = contenido de la tarjeta, o = opciones, k = correcta */
+const S = {
+ tf:{en:[{c:'<div class="big">🐙</div><div class="q">Octopuses have three hearts.</div>',o:['True','False'],k:0}],es:[{c:'<div class="big">🐙</div><div class="q">Los pulpos tienen tres corazones.</div>',o:['Verdadero','Falso'],k:0}],fr:[{c:'<div class="big">🐙</div><div class="q">Les pieuvres ont trois cœurs.</div>',o:['Vrai','Faux'],k:0}]},
+ abc:{en:[{c:'<div class="big">🌍</div><div class="q">How many continents are there?</div>',o:['5','6','7'],k:2}],es:[{c:'<div class="big">🌍</div><div class="q">¿Cuántos continentes hay?</div>',o:['5','6','7'],k:2}],fr:[{c:'<div class="big">🌍</div><div class="q">Combien y a-t-il de continents ?</div>',o:['5','6','7'],k:2}]},
+ ladder:{en:[{c:'<div class="q">LEVEL 1 · EASY</div><div class="q">What is the capital of Italy?</div>',o:['Rome','Milan','Naples'],k:0}],es:[{c:'<div class="q">NIVEL 1 · FÁCIL</div><div class="q">¿Cuál es la capital de Italia?</div>',o:['Roma','Milán','Nápoles'],k:0}],fr:[{c:'<div class="q">NIVEAU 1 · FACILE</div><div class="q">Quelle est la capitale de l’Italie ?</div>',o:['Rome','Milan','Naples'],k:0}]},
+ flags:{en:[{c:FL.it,o:['Ireland','Italy','Mexico'],k:1}],es:[{c:FL.it,o:['Irlanda','Italia','México'],k:1}],fr:[{c:FL.it,o:['Irlande','Italie','Mexique'],k:1}]},
+ phone:{en:[{c:'<div class="big">📞</div><div class="big">+81</div>',o:['China','Japan','Korea'],k:1}],es:[{c:'<div class="big">📞</div><div class="big">+81</div>',o:['China','Japón','Corea'],k:1}],fr:[{c:'<div class="big">📞</div><div class="big">+81</div>',o:['Chine','Japon','Corée'],k:1}]},
+ distance:{en:[{c:'<div class="q">PARIS ✈️ TOKYO</div><div>'+FL.fr+' '+FL.jp+'</div><div class="q">? km</div>',o:['5,200 km','9,700 km','14,100 km'],k:1}],es:[{c:'<div class="q">PARÍS ✈️ TOKIO</div><div>'+FL.fr+' '+FL.jp+'</div><div class="q">? km</div>',o:['5.200 km','9.700 km','14.100 km'],k:1}],fr:[{c:'<div class="q">PARIS ✈️ TOKYO</div><div>'+FL.fr+' '+FL.jp+'</div><div class="q">? km</div>',o:['5 200 km','9 700 km','14 100 km'],k:1}]},
+ firstlast:{en:[{c:'<div class="q">🌍 COUNTRY</div>',t:'BRAZIL',o:['Belgium','Brazil','Bhutan'],k:1}],es:[{c:'<div class="q">🌍 PAÍS</div>',t:'BRASIL',o:['Bélgica','Brasil','Bután'],k:1}],fr:[{c:'<div class="q">🌍 PAYS</div>',t:'BRESIL',o:['Belgique','Brésil','Bhoutan'],k:1}]},
+ anagram:{en:[{c:'',t:'PLANET',sc:'TALNEP',o:[],k:-1}],es:[{c:'',t:'PLANETA',sc:'TALENAP',o:[],k:-1}],fr:[{c:'',t:'PLANETE',sc:'TALENEP',o:[],k:-1}]},
+ craft:{en:[{c:'<div class="big">🍞 + 🧀 + 🍅</div><div class="big">= ?</div>',o:['Pizza','Sandwich','Salad'],k:1}],es:[{c:'<div class="big">🍞 + 🧀 + 🍅</div><div class="big">= ?</div>',o:['Pizza','Bocadillo','Ensalada'],k:1}],fr:[{c:'<div class="big">🍞 + 🧀 + 🍅</div><div class="big">= ?</div>',o:['Pizza','Sandwich','Salade'],k:1}]},
+ bag:{en:[{c:'<div class="big">🎒</div><div class="big">⏱️ ⚽ 🟨 📋</div>',o:['Referee','Goalkeeper','Coach'],k:0}],es:[{c:'<div class="big">🎒</div><div class="big">⏱️ ⚽ 🟨 📋</div>',o:['Árbitro','Portero','Entrenador'],k:0}],fr:[{c:'<div class="big">🎒</div><div class="big">⏱️ ⚽ 🟨 📋</div>',o:['Arbitre','Gardien','Entraîneur'],k:0}]},
+ more:{en:[{c:'<div class="q">MORE LEGS?</div><div class="big">🕷️ 🐜 🦀</div>',o:['Spider','Ant','Crab'],k:2}],es:[{c:'<div class="q">¿MÁS PATAS?</div><div class="big">🕷️ 🐜 🦀</div>',o:['Araña','Hormiga','Cangrejo'],k:2}],fr:[{c:'<div class="q">PLUS DE PATTES ?</div><div class="big">🕷️ 🐜 🦀</div>',o:['Araignée','Fourmi','Crabe'],k:2}]},
+ fake:{en:[{c:'<div class="big">🔍 🐾</div><div class="q">ANIMALS · one does not exist!</div>',o:['Axolotl','Pandaroo','Blobfish'],k:1,x:true}],es:[{c:'<div class="big">🔍 🐾</div><div class="q">ANIMALES · ¡uno no existe!</div>',o:['Ajolote','Pandaroo','Pez borrón'],k:1,x:true}],fr:[{c:'<div class="big">🔍 🐾</div><div class="q">ANIMAUX · l’un n’existe pas !</div>',o:['Axolotl','Pandaroo','Blobfish'],k:1,x:true}]},
+ football:{en:[{c:SIL+'<div class="q">YOUR IMAGE · #10</div>',o:['Player 1','Player 2','Player 3'],k:0}],es:[{c:SIL+'<div class="q">TU IMAGEN · #10</div>',o:['Jugador 1','Jugador 2','Jugador 3'],k:0}],fr:[{c:SIL+'<div class="q">TON IMAGE · #10</div>',o:['Joueur 1','Joueur 2','Joueur 3'],k:0}]},
+ anime:{en:[{c:SIL+'<div class="q">YOUR IMAGE</div>',o:['Character 1','Character 2','Character 3'],k:1}],es:[{c:SIL+'<div class="q">TU IMAGEN</div>',o:['Personaje 1','Personaje 2','Personaje 3'],k:1}],fr:[{c:SIL+'<div class="q">TON IMAGE</div>',o:['Personnage 1','Personnage 2','Personnage 3'],k:1}]}
+};
+const TITLES = {tf:['TRUE OR FALSE?','¿VERDADERO O FALSO?','VRAI OU FAUX ?'],abc:['GENERAL KNOWLEDGE','CULTURA GENERAL','CULTURE GÉNÉRALE'],ladder:['EASY TO HARD','DE FÁCIL A DIFÍCIL','DE FACILE À DIFFICILE'],
+ flags:['GUESS THE FLAG','ADIVINA LA BANDERA','DEVINE LE DRAPEAU'],phone:['WHICH COUNTRY IS CALLING?','¿QUÉ PAÍS LLAMA?','QUEL PAYS APPELLE ?'],distance:['HOW FAR IS IT?','¿A QUÉ DISTANCIA?','QUELLE DISTANCE ?'],
+ firstlast:['FIRST AND LAST LETTER','PRIMERA Y ÚLTIMA LETRA','PREMIÈRE ET DERNIÈRE LETTRE'],anagram:['UNSCRAMBLE THE WORD','LETRAS DESORDENADAS','LETTRES MÉLANGÉES'],craft:['WHAT DO YOU CRAFT?','¿QUÉ SE CRAFTEA?','ON FABRIQUE QUOI ?'],
+ bag:['WHOSE BAG IS THIS?','¿DE QUIÉN ES LA MOCHILA?','À QUI EST CE SAC ?'],more:['WHICH HAS MORE?','¿CUÁL TIENE MÁS?','LEQUEL EN A LE PLUS ?'],fake:['WHICH ONE DOES NOT EXIST?','¿CUÁL NO EXISTE?','LEQUEL N’EXISTE PAS ?'],
+ football:['GUESS THE PLAYER','ADIVINA EL JUGADOR','DEVINE LE JOUEUR'],anime:['GUESS THE CHARACTER','ADIVINA EL PERSONAJE','DEVINE LE PERSONNAGE']};
+
+let ui = 'en';
+const st = {fmt:0,theme:0,card:0,bgType:2,pattern:0,logoPos:1,logoMotion:0,lang:0,nq:0,secs:1,pkg:0,hasLogo:0,name:''};
+let logoURL = null, bgURL = null;
+try { const u = localStorage.getItem('qzUi'); if (u && T[u]) ui = u; } catch (e) {}
+
+function chips(id, items, key, label) {
+  const box = document.getElementById(id); box.innerHTML = '';
+  items.forEach((it, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = label(it, i);
+    b.setAttribute('aria-pressed', st[key] === i); b.onclick = () => { st[key] = i; renderAll(); }; box.appendChild(b); });
+}
+function swatches(id, items, key, color) {
+  const box = document.getElementById(id); box.innerHTML = '';
+  items.forEach((it, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = color(it); b.title = it.id;
+    b.setAttribute('aria-label', it.id); b.setAttribute('aria-pressed', st[key] === i); b.onclick = () => { st[key] = i; renderAll(); }; box.appendChild(b); });
+}
+function renderForm() {
+  const t = T[ui];
+  document.documentElement.lang = ui;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t[el.dataset.t]; });
+  document.querySelectorAll('[data-ui]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ui === ui));
+  chips('fmt', QZ.formats, 'fmt', f => f[ui]);
+  document.getElementById('ownNote').hidden = !QZ.formats[st.fmt].own;
+  chips('logoPos', QZ.logoPos, 'logoPos', p => t.lp[p]);
+  chips('logoMotion', QZ.logoMotion, 'logoMotion', m => t.lm[m]);
+  chips('bgType', QZ.bgTypes, 'bgType', b => t.bg[b]);
+  const pat = document.getElementById('pattern'); pat.hidden = QZ.bgTypes[st.bgType] !== 'pattern';
+  chips('pattern', QZ.patterns, 'pattern', p => t.pat[p]);
+  document.getElementById('bgFileRow').hidden = QZ.bgTypes[st.bgType] !== 'image';
+  swatches('theme', QZ.themes, 'theme', th => th.c);
+  swatches('card', QZ.cards, 'card', c => c.bg);
+  chips('lang', QZ.langs, 'lang', l => l.n);
+  chips('nq', QZ.nq, 'nq', n => String(n));
+  chips('secs', QZ.secs, 'secs', n => n + ' s');
+  chips('pkg', QZ.pkgs, 'pkg', n => t.vid(n));
+  document.getElementById('logoClear').hidden = !logoURL;
+}
+function bgCSS() {
+  const th = QZ.themes[st.theme], type = QZ.bgTypes[st.bgType];
+  if (type === 'solid') return `background:${th.c}`;
+  if (type === 'gradient') return `background:linear-gradient(170deg,${th.c},${th.d})`;
+  if (type === 'image') return bgURL ? `background:${th.d} url("${bgURL}") center/cover` : `background:${th.d}`;
+  const p = QZ.patterns[st.pattern], c = th.c, l = '#ffffff1f';
+  const P = {
+    waves: [`background:${c} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cpath d='M0 20 Q20 0 40 20 T80 20' fill='none' stroke='white' stroke-opacity='.14' stroke-width='6'/%3E%3C/svg%3E")`, '80px 40px'],
+    dots: [`background:${c} radial-gradient(${l} 22%,transparent 24%) 0 0/36px 36px`, '36px 36px'],
+    stripes: [`background:${c} repeating-linear-gradient(45deg,${l} 0 18px,transparent 18px 36px)`, '51px 0'],
+    circles: [`background:${c} repeating-radial-gradient(circle at 50% 40%,${l} 0 20px,transparent 20px 44px)`, '0 0'],
+    checker: [`background:${c} conic-gradient(${l} 25%,transparent 0 50%,${l} 0 75%,transparent 0) 0 0/48px 48px`, '48px 48px']
+  }[p];
+  return P[0] + `;--pm:${P[1]};animation:p-move ${p === 'circles' ? 0 : 6}s linear infinite`;
+}
+/* ---------- vista previa ---------- */
+let loop = null;
+function renderPreview() {
+  const ph = document.getElementById('phone'), th = QZ.themes[st.theme], cd = QZ.cards[st.card], t = T[ui];
+  const f = QZ.formats[st.fmt].id, li = ['en', 'es', 'fr'].indexOf(QZ.langs[st.lang].id), L = li < 0 ? 'en' : ['en', 'es', 'fr'][li];
+  const q = S[f][L][0], nq = QZ.nq[st.nq], secs = QZ.secs[st.secs];
+  const pos = {tl:'left:3%;top:2%',tr:'right:3%;top:2%',bl:'left:4%;bottom:2.5%',br:'right:4%;bottom:2.5%',top:'left:43.5%;top:0.5%',bottom:'left:43.5%;bottom:1.5%'}[QZ.logoPos[st.logoPos]];
+  const mot = {still:'',bounce:'animation:l-bounce 1.6s ease-in-out infinite',slide:'animation:l-slide 5s ease-in-out infinite',fade:'animation:l-fade 4s ease-in-out infinite'}[QZ.logoMotion[st.logoMotion]];
+  const logo = logoURL ? `<img src="${logoURL}" alt="">` : `<div class="ph">${t.logo}</div>`;
+  const name = (st.name || 'YOUR CHANNEL').toUpperCase().replace(/[<>&"]/g, '');
+  const tiles = (word, mode) => '<div class="tiles">' + [...word].map((ch, i) => {
+    const vis = mode === 'all' || (mode === 'ends' && (i === 0 || i === word.length - 1));
+    return `<span class="tile ${mode === 'all' ? 'g' : vis ? '' : 'h'}">${mode === 'scr' ? ch : vis ? ch : '?'}</span>`; }).join('') + '</div>';
+  let card = q.c;
+  if (f === 'firstlast') card += tiles(q.t, 'ends');
+  if (f === 'anagram') card = tiles(q.sc, 'scr');
+  ph.innerHTML = `<div class="v" style="--vc:${th.d};--cb:${cd.bg};--cf:${cd.fg}">
+    <div class="bgl"></div>
+    <div class="title">${TITLES[f][li < 0 ? 0 : li]}</div>
+    <div class="counter">1 / ${nq}</div>
+    <div class="cardx" id="pvCard">${card}</div>
+    <div class="opts">${q.o.map((o, i) => `<div class="opt" data-i="${i}"><span>${'ABC'[i]}</span><span>${o}</span></div>`).join('')}</div>
+    <div class="bar"><i id="pvBar"></i></div>
+    <div class="brandp">@${name.replace(/\s+/g, '')}</div>
+    <div class="logo" style="${pos};${mot}">${logo}</div></div>`;
+  ph.querySelector('.bgl').style.cssText = bgCSS();
+  clearTimeout(loop);
+  const bar = document.getElementById('pvBar'), opts = ph.querySelectorAll('.opt'), cardEl = document.getElementById('pvCard');
+  const run = () => {
+    opts.forEach(o => o.className = 'opt'); cardEl.innerHTML = card;
+    bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)'; bar.style.background = '#facc15'; void bar.offsetWidth;
+    bar.style.transition = `transform ${secs}s linear, background ${secs}s linear`; bar.style.transform = 'scaleX(0)'; bar.style.background = '#ef4444';
+    loop = setTimeout(() => {
+      opts.forEach((o, i) => o.className = 'opt ' + (i === q.k ? 'ok' : 'no'));
+      cardEl.classList.add('flip');
+      setTimeout(() => {
+        let rev = card;
+        if (f === 'firstlast' || f === 'anagram') rev = (f === 'firstlast' ? q.c : '') + tiles(q.t, 'all');
+        if (q.x) rev = `<div class="x">✕</div><div class="big">🐼</div><div class="q">${q.o[q.k].toUpperCase()}</div>`;
+        cardEl.innerHTML = rev; cardEl.classList.remove('flip');
+      }, 450);
+      loop = setTimeout(run, 2600);
+    }, secs * 1000);
+  };
+  run();
+}
+function renderOut() {
+  const code = qzEncode(st); document.getElementById('code').textContent = code;
+  const t = T[ui], th = QZ.themes[st.theme];
+  const items = [QZ.formats[st.fmt][ui], (st.name || '—'), t.bg[QZ.bgTypes[st.bgType]], QZ.langs[st.lang].n, QZ.nq[st.nq] + ' × ' + QZ.secs[st.secs] + ' s', t.vid(QZ.pkgs[st.pkg])];
+  document.getElementById('summary').innerHTML = items.map(x => `<span>${String(x).replace(/[<>&]/g, '')}</span>`).join('');
+}
+function renderAll() { renderForm(); renderPreview(); renderOut(); }
+
+document.querySelectorAll('[data-ui]').forEach(b => b.onclick = () => { ui = b.dataset.ui; try { localStorage.setItem('qzUi', ui); } catch (e) {} renderAll(); });
+document.getElementById('name').addEventListener('input', e => { st.name = e.target.value.slice(0, 30); renderPreview(); renderOut(); });
+document.getElementById('logoFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; if (logoURL) URL.revokeObjectURL(logoURL); logoURL = URL.createObjectURL(f); st.hasLogo = 1; renderAll(); });
+document.getElementById('logoClear').onclick = () => { if (logoURL) URL.revokeObjectURL(logoURL); logoURL = null; st.hasLogo = 0; document.getElementById('logoFile').value = ''; renderAll(); };
+document.getElementById('bgFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; if (bgURL) URL.revokeObjectURL(bgURL); bgURL = URL.createObjectURL(f); renderPreview(); });
+document.getElementById('copy').onclick = async () => {
+  const code = document.getElementById('code').textContent, b = document.getElementById('copy');
+  try { await navigator.clipboard.writeText(code); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById('code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch (e2) {} }
+  b.textContent = T[ui].copied; setTimeout(() => b.textContent = T[ui].copy, 1600);
+};
+renderAll();
+</script>
+</body>
+</html>

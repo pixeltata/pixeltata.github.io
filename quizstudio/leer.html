@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Leer código de pedido</title>
+<style>
+:root{--bg:#f4f1ec;--panel:#fff;--fg:#1d1b18;--muted:#5d574e;--line:#e4ddd2;--accent:#0f766e;--accent-fg:#fff;--bad:#b91c1c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--panel:#22201d;--fg:#f3efe8;--muted:#b8b0a4;--line:#38342e;--accent:#3fb3a6;--accent-fg:#0d1f1d;--bad:#f87171;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 48px}
+h1{margin:0 0 12px;font-size:26px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:12px;padding:10px;font:600 16px ui-monospace,Consolas,monospace;background:var(--bg);color:var(--fg)}
+.btn{border:0;background:var(--accent);color:var(--accent-fg);border-radius:12px;padding:10px 16px;font-weight:800;cursor:pointer;align-self:flex-start}
+table{width:100%;border-collapse:collapse}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--muted);width:42%}
+.err{color:var(--bad);font-weight:700}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0;font-size:13px}
+.dot{display:inline-block;width:16px;height:16px;border-radius:6px;vertical-align:middle;margin-right:6px;outline:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<h1>Leer código de pedido</h1>
+<div class="box">
+  <label for="c">Pega aquí el código que te ha mandado el cliente (empieza por QZ1-):</label>
+  <textarea id="c" spellcheck="false"></textarea>
+  <button class="btn" id="go">Leer código</button>
+  <div id="msg"></div>
+</div>
+<div class="box" id="res" hidden>
+  <table id="tbl"></table>
+  <div>Datos para QuizMaker:</div>
+  <pre id="json"></pre>
+  <button class="btn" id="cp">Copiar datos</button>
+</div>
+</main>
+<script src="data.js"></script>
+<script>
+const ES = {bg:{solid:'Color liso',gradient:'Degradado suave',pattern:'Fondo animado',image:'Imagen del cliente (la manda en el pedido)'},
+  pat:{waves:'Ondas',dots:'Puntos',stripes:'Rayas',circles:'Círculos',checker:'Cuadros'},
+  lp:{tl:'Arriba izquierda',tr:'Arriba derecha',bl:'Abajo izquierda',br:'Abajo derecha',top:'Arriba centro',bottom:'Abajo centro'},
+  lm:{still:'Quieto',bounce:'Rebote suave',slide:'Deslizar',fade:'Aparecer y desaparecer'},
+  th:{blue:'Azul',teal:'Verde azulado',green:'Verde',orange:'Naranja',red:'Rojo',purple:'Morado',pink:'Rosa',brown:'Marrón',slate:'Gris oscuro'}};
+function leer() {
+  const s = qzDecode(document.getElementById('c').value), msg = document.getElementById('msg'), res = document.getElementById('res');
+  if (!s) { msg.innerHTML = '<span class="err">Este código no es válido. Revisa que esté completo (copiado entero).</span>'; res.hidden = true; return; }
+  msg.textContent = 'Código correcto ✔';
+  const f = QZ.formats[s.fmt], th = QZ.themes[s.theme], cd = QZ.cards[s.card], bt = QZ.bgTypes[s.bgType];
+  const rows = [
+    ['Tipo de quiz', f.es + (f.own ? ' · ⚠ el cliente debe mandar sus imágenes' : '')],
+    ['Nombre del canal', s.name || '(sin nombre)'],
+    ['Logo', s.hasLogo ? 'Sí: pedir el archivo en el pedido' : 'No subió logo'],
+    ['Posición del logo', ES.lp[QZ.logoPos[s.logoPos]]],
+    ['Movimiento del logo', ES.lm[QZ.logoMotion[s.logoMotion]]],
+    ['Fondo', ES.bg[bt] + (bt === 'pattern' ? ' · ' + ES.pat[QZ.patterns[s.pattern]] : '')],
+    ['Color principal', `<span class="dot" style="background:${th.c}"></span>${ES.th[th.id]} (${th.c})`],
+    ['Color de tarjetas', `<span class="dot" style="background:${cd.bg}"></span>${cd.es} (${cd.bg})`],
+    ['Idioma de las preguntas', QZ.langs[s.lang].n],
+    ['Preguntas por vídeo', QZ.nq[s.nq]],
+    ['Segundos por pregunta', QZ.secs[s.secs]],
+    ['Vídeos del pedido', QZ.pkgs[s.pkg]],
+    ['Música', 'Sin música de fondo (solo efectos de sonido)']
+  ];
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  document.getElementById('tbl').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${a.startsWith('Color') ? b : esc(b)}</td></tr>`).join('');
+  const data = {formato: f.id, nombre_canal: s.name, logo: !!s.hasLogo, logo_posicion: QZ.logoPos[s.logoPos], logo_movimiento: QZ.logoMotion[s.logoMotion],
+    fondo: bt, patron: bt === 'pattern' ? QZ.patterns[s.pattern] : null, color_principal: th.c, color_oscuro: th.d, tarjeta: cd.bg, texto_tarjeta: cd.fg,
+    idioma: QZ.langs[s.lang].id, preguntas: QZ.nq[s.nq], segundos: QZ.secs[s.secs], videos: QZ.pkgs[s.pkg], musica: false, imagenes_del_cliente: !!f.own};
+  document.getElementById('json').textContent = JSON.stringify(data, null, 1);
+  res.hidden = false;
+}
+document.getElementById('go').onclick = leer;
+document.getElementById('cp').onclick = async () => {
+  const t = document.getElementById('json').textContent, b = document.getElementById('cp');
+  try { await navigator.clipboard.writeText(t); } catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById('json')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch (e2) {} }
+  b.textContent = '¡Copiado!'; setTimeout(() => b.textContent = 'Copiar datos', 1500);
+};
+</script>
+</body>
+</html>
