@@ -27,7 +27,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px 
 <main>
 <h1>Leer código de pedido</h1>
 <div class="box">
-  <label for="c">Pega aquí el código que te ha mandado el cliente (empieza por QZ3-):</label>
+  <label for="c">Pega aquí el código que te ha mandado el cliente (empieza por QZ4-):</label>
   <textarea id="c" spellcheck="false"></textarea>
   <button class="btn" id="go">Leer código</button>
   <div id="msg"></div>
@@ -44,6 +44,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px 
 const ES = {bg:{solid:'Color liso',gradient:'Degradado suave',pattern:'Fondo animado',image:'Imagen del cliente (la manda en el pedido)'},
   pat:{waves:'Ondas',dots:'Puntos',stripes:'Rayas',circles:'Círculos',checker:'Cuadros',notebook:'Cuaderno',grid:'Cuadrícula',chalk:'Pizarra',zigzag:'Zigzag',bubbles:'Burbujas',rays:'Rayos',hex:'Hexágonos',diamonds:'Rombos'},
   lp:{tl:'Arriba izquierda',tr:'Arriba derecha',bl:'Abajo izquierda',br:'Abajo derecha',top:'Arriba centro',bottom:'Abajo centro',left:'Lateral izquierdo, en vertical (con el nombre)',right:'Lateral derecho, en vertical (con el nombre)',sides:'Los dos laterales, en vertical (con el nombre)'},
+  ls:{original:'Original (como lo subió)',rounded:'Cuadrado con bordes redondeados',circle:'Redondo'},
   lm:{still:'Quieto',bounce:'Rebote suave',slide:'Deslizar',fade:'Aparecer y desaparecer',corners:'De esquina en esquina (aparece y desaparece)'},
   th:{blue:'Azul',teal:'Verde azulado',green:'Verde',orange:'Naranja',red:'Rojo',purple:'Morado',pink:'Rosa',brown:'Marrón',slate:'Gris oscuro'}};
 function leer() {
@@ -56,6 +57,7 @@ function leer() {
     ['Nombre del canal', s.name || '(sin nombre)'],
     ['Logo', s.hasLogo ? 'Sí: pedir el archivo en el pedido' : 'No subió logo'],
     ['Posición del logo', ES.lp[QZ.logoPos[s.logoPos]]],
+    ['Forma del logo', ES.ls[QZ.logoShape[s.logoShape]]],
     ['Movimiento del logo', ES.lm[QZ.logoMotion[s.logoMotion]]],
     ['Fondo', ES.bg[bt] + (bt === 'pattern' ? ' · ' + ES.pat[QZ.patterns[s.pattern]] : '')],
     ['Color principal', `<span class="dot" style="background:${th.c}"></span>${ES.th[th.id]} (${th.c})`],
@@ -70,7 +72,7 @@ function leer() {
   ];
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   document.getElementById('tbl').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${a.startsWith('Color') ? b : esc(b)}</td></tr>`).join('');
-  const data = {formato: f.id, nombre_canal: s.name, logo: !!s.hasLogo, logo_posicion: QZ.logoPos[s.logoPos], logo_movimiento: QZ.logoMotion[s.logoMotion],
+  const data = {formato: f.id, nombre_canal: s.name, logo: !!s.hasLogo, logo_posicion: QZ.logoPos[s.logoPos], logo_movimiento: QZ.logoMotion[s.logoMotion], logo_forma: QZ.logoShape[s.logoShape],
     fondo: bt, patron: bt === 'pattern' ? QZ.patterns[s.pattern] : null, color_principal: th.c, color_oscuro: th.d, tarjeta: cd.bg, texto_tarjeta: cd.fg,
     idioma: QZ.langs[s.lang].id, voz: QZ.voices[s.voice].id, duracion: QZ.durs[s.dur], preguntas: qzFit(f.id, QZ.durs[s.dur], QZ.secs[s.secs]).n, segundos: QZ.secs[s.secs], videos: QZ.pkgs[s.pkg], musica: false, imagenes_del_cliente: !!f.own};
   document.getElementById('json').textContent = JSON.stringify(data, null, 1);

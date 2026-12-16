@@ -31,6 +31,7 @@ const QZ = {
   patterns: ['waves', 'dots', 'stripes', 'circles', 'checker', 'notebook', 'grid', 'chalk', 'zigzag', 'bubbles', 'rays', 'hex', 'diamonds'],
   logoPos: ['tl', 'tr', 'bl', 'br', 'top', 'bottom', 'left', 'right', 'sides'],
   logoMotion: ['still', 'bounce', 'slide', 'fade', 'corners'],
+  logoShape: ['original', 'rounded', 'circle'],
   langs: [
     { id: 'en', n: 'English' }, { id: 'es', n: 'Español' }, { id: 'fr', n: 'Français' },
     { id: 'de', n: 'Deutsch' }, { id: 'pt', n: 'Português' }, { id: 'it', n: 'Italiano' },
@@ -42,14 +43,14 @@ const QZ = {
     { id: 'Kore', g: 'f', st: 'calm' }, { id: 'Leda', g: 'f', st: 'young' }, { id: 'Zephyr', g: 'f', st: 'bright' },
     { id: 'Achird', g: 'm', st: 'friendly' }, { id: 'Puck', g: 'm', st: 'upbeat' }, { id: 'Orus', g: 'm', st: 'deep' }
   ],
-  durs: [15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+  durs: [15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90],
   secs: [3, 4, 5, 6, 7, 8, 9, 10],
   prices: [5, 20, 35],
   /* segundos que añade cada pregunta además del tiempo para responder (lectura de la voz + respuesta) */
   extra: {tf: 5, abc: 4.5, ladder: 4.5, distance: 4.5, more: 4.5, fake: 4.5},
   pkgs: [1, 5, 10],
   /* orden fijo de los campos dentro del código */
-  fields: ['fmt', 'theme', 'card', 'bgType', 'pattern', 'logoPos', 'logoMotion', 'lang', 'dur', 'secs', 'pkg', 'hasLogo', 'voice'],
+  fields: ['fmt', 'theme', 'card', 'bgType', 'pattern', 'logoPos', 'logoMotion', 'lang', 'dur', 'secs', 'pkg', 'hasLogo', 'voice', 'logoShape'],
   D36: '0123456789abcdefghijklmnopqrstuvwxyz'
 };
 
@@ -59,7 +60,7 @@ function qzEncode(s) {
   const name = (s.name || '').trim();
   const b = name ? btoa(String.fromCharCode(...new TextEncoder().encode(name))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '';
   body += QZ.D36[qzSum(body, b)];
-  return 'QZ3-' + body.toUpperCase() + (b ? '-' + b : '');
+  return 'QZ4-' + body.toUpperCase() + (b ? '-' + b : '');
 }
 
 /* cuántas preguntas caben en la duración elegida (5 s de inicio y final) */
@@ -75,13 +76,13 @@ function qzSum(body, nameB64) {
 /* código -> opciones (o null si no es válido) */
 function qzDecode(code) {
   code = (code || '').trim();
-  const m = code.match(/^QZ3-([0-9A-Za-z]{14})(?:-([A-Za-z0-9_-]+))?$/);
+  const m = code.match(/^QZ4-([0-9A-Za-z]{15})(?:-([A-Za-z0-9_-]+))?$/);
   if (!m) return null;
-  const body = m[1].toLowerCase(); const vals = [...body.slice(0, 13)].map(ch => QZ.D36.indexOf(ch));
-  if (QZ.D36[qzSum(body.slice(0, 13), m[2] || '')] !== body[13]) return null;
+  const body = m[1].toLowerCase(); const vals = [...body.slice(0, 14)].map(ch => QZ.D36.indexOf(ch));
+  if (QZ.D36[qzSum(body.slice(0, 14), m[2] || '')] !== body[14]) return null;
   const s = {}; QZ.fields.forEach((k, i) => s[k] = vals[i]);
   const lim = { fmt: QZ.formats.length, theme: QZ.themes.length, card: QZ.cards.length, bgType: QZ.bgTypes.length, pattern: QZ.patterns.length,
-    logoPos: QZ.logoPos.length, logoMotion: QZ.logoMotion.length, lang: QZ.langs.length, dur: QZ.durs.length, secs: QZ.secs.length, pkg: QZ.pkgs.length, hasLogo: 2, voice: QZ.voices.length };
+    logoPos: QZ.logoPos.length, logoMotion: QZ.logoMotion.length, lang: QZ.langs.length, dur: QZ.durs.length, secs: QZ.secs.length, pkg: QZ.pkgs.length, hasLogo: 2, voice: QZ.voices.length, logoShape: QZ.logoShape.length };
   for (const k in lim) if (!(s[k] >= 0 && s[k] < lim[k])) return null;
   s.name = '';
   if (m[2]) {

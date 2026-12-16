@@ -260,9 +260,13 @@ function apply(t) {
 // ---------- logo del cliente y nombre en vertical ----------
 const LOGO = P.logo ? await loadImg(P.logo) : null; const LP = P.lp || 'tr', LM = P.lm || 'still';
 const VERT = ['left', 'right', 'sides'].includes(LP); const NAME = (P.brand || '@YOURCHANNEL').replace(/^@/, '');
+const LS = P.ls || 'original';   // forma del logo: original, cuadrado redondeado o redondo
 function logoTex() { return tex(400, 400, (g, w, h) => {
-  if (LOGO) { const s = Math.min(w / LOGO.width, h / LOGO.height); g.drawImage(LOGO, (w - LOGO.width * s) / 2, (h - LOGO.height * s) / 2, LOGO.width * s, LOGO.height * s); return; }
-  rr(g, 14, 14, w - 28, h - 28, 70); g.fillStyle = 'rgba(0,0,0,.25)'; g.fill(); g.setLineDash([28, 20]); g.lineWidth = 14; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
+  const shape = (p) => { g.beginPath(); if (LS === 'circle') g.arc(w / 2, h / 2, w / 2 - p, 0, Math.PI * 2); else g.roundRect(p, p, w - 2 * p, h - 2 * p, LS === 'rounded' ? 80 : 70); };
+  if (LOGO) { if (LS === 'original') { const s = Math.min(w / LOGO.width, h / LOGO.height); g.drawImage(LOGO, (w - LOGO.width * s) / 2, (h - LOGO.height * s) / 2, LOGO.width * s, LOGO.height * s); return; }
+    const s = Math.max(w / LOGO.width, h / LOGO.height); g.save(); shape(6); g.clip(); g.fillStyle = '#fff'; g.fill(); g.drawImage(LOGO, (w - LOGO.width * s) / 2, (h - LOGO.height * s) / 2, LOGO.width * s, LOGO.height * s); g.restore();
+    shape(6); g.lineWidth = 12; g.strokeStyle = 'rgba(255,255,255,.9)'; g.stroke(); return; }
+  shape(14); g.fillStyle = 'rgba(0,0,0,.25)'; g.fill(); g.setLineDash([28, 20]); g.lineWidth = 14; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
   g.fillStyle = '#fff'; g.font = F(78); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(P.logoTxt || 'LOGO', w / 2, h / 2 + 4); }); }
 const CORNERS = {tl: [-3.3, 6.7], tr: [3.3, 6.7], bl: [-3.3, -6.65], br: [3.3, -6.65], top: [0, 6.75], bottom: [0, -6.65]};
 const logoM = planeOf(logoTex(), .95, .95); logoM.position.z = 4; scene.add(logoM); logoM.visible = !VERT;
@@ -288,4 +292,15 @@ window.renderAt = t => { apply(t); cam.position.set(.5 * Math.sin(t * .4), .3, C
 window.setT = t => { apply(t); cam.position.set(.5 * Math.sin(t * .4), .3, CZ); cam.lookAt(0, 0, 0); renderer.render(scene, cam); return 1; };
 window.ready = true;
 const T0 = performance.now();
-(function loop() { const t = P.freeze != null ? P.freeze : ((performance.now() - T0) / 1000) % J.total; apply(t); moveLogo(t); cam.position.set(.5 * Math.sin(t * .4), .3, CZ); cam.lookAt(0, 0, 0); renderer.render(scene, cam); requestAnimationFrame(loop); })();
+// efectos de sonido: la página los toca si el cliente activa el sonido (igual que en los vídeos: soplido, pop, tic-tac; sin música)
+const SND = parent !== window && P.freeze == null; let prevT = -1, tickOn = false;
+const send = m => { try { parent.postMessage(m, location.origin); } catch (e) {} };
+function sounds(t) { if (!SND) return; const r = J.rounds[0]; const hit = a => prevT <= t ? (prevT < a && t >= a) : (prevT < a || t >= a);
+  if (prevT < 0) { prevT = t; return; }
+  if (hit(.05)) send({sfx: 'whoosh', g: .3});
+  if (J.kind === 'stages') (r.stages || []).forEach((s, i) => { if (i > 0 && hit(s.t)) send({sfx: 'pop', g: .3}); });
+  else (OPTS[0] || []).forEach((_, i) => { if (hit(r.t0 + .35 + i * .12)) send({sfx: 'pop', g: .22}); });
+  if (hit(r.tReveal)) send({sfx: 'pop', g: .75});
+  const on = t >= r.tBar0 && t < r.tReveal; if (on !== tickOn) { tickOn = on; send({sfx: 'tick', on}); }
+  prevT = t; }
+(function loop() { const t = P.freeze != null ? P.freeze : ((performance.now() - T0) / 1000) % J.total; apply(t); sounds(t); moveLogo(t); cam.position.set(.5 * Math.sin(t * .4), .3, CZ); cam.lookAt(0, 0, 0); renderer.render(scene, cam); requestAnimationFrame(loop); })();
