@@ -58,6 +58,8 @@ input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);co
 .small{font-size:13px;color:var(--muted)}
 .note{background:var(--warn);border:1px solid var(--warn-line);border-radius:14px;padding:10px 12px;font-size:14px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.fit{background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:800}
 .next{align-self:flex-end;border:0;background:var(--accent);color:var(--accent-fg);border-radius:12px;padding:9px 16px;font-weight:800;cursor:pointer}
 .previewCol{position:sticky;top:12px;display:flex;flex-direction:column;gap:8px;align-items:center}
 .phone{width:300px;max-width:100%;aspect-ratio:9/16;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 10px 30px #0003;border:6px solid #1d1b18;container-type:inline-size}
@@ -121,8 +123,10 @@ footer{margin-top:24px;font-size:13px;color:var(--muted)}
           <div><div class="lbl" data-t="qlang"></div><div class="chips" id="lang"></div><div class="small" data-t="qlangN"></div></div>
           <div><div class="lbl" data-t="voiceL"></div>
             <div class="small" data-t="woman"></div><div class="chips" id="voiceF"></div>
-            <div class="small" data-t="man" style="margin-top:8px"></div><div class="chips" id="voiceM"></div></div>
-          <div class="row2"><div><div class="lbl" data-t="nq"></div><div class="chips" id="nq"></div></div><div><div class="lbl" data-t="secs"></div><div class="chips" id="secs"></div></div></div>
+            <div class="small" data-t="man" style="margin-top:8px"></div><div class="chips" id="voiceM"></div><div class="small" data-t="voiceN" style="margin-top:6px"></div></div>
+          <div><div class="lbl"><span data-t="durL"></span>: <b id="durV"></b></div><input type="range" id="dur" min="0" max="9" step="1"></div>
+          <div><div class="lbl"><span data-t="secs"></span>: <b id="secsV"></b></div><input type="range" id="secsR" min="0" max="7" step="1"></div>
+          <div class="fit" id="fit"></div>
           <button class="next" data-t="next"></button></div></section>
 
       <section class="sec" data-sec="pkg"><button class="head" type="button"><span class="n">5</span><span class="tx"><b data-t="s5"></b><small id="sum-pkg"></small></span><span class="pm">+</span></button>
@@ -143,27 +147,27 @@ footer{margin-top:24px;font-size:13px;color:var(--muted)}
 <script src="data.js"></script>
 <script>
 const T = {
- en:{voiceL:'Voice',woman:'Woman',man:'Man',vst:{calm:'calm',young:'young',bright:'bright',friendly:'friendly',upbeat:'upbeat',deep:'deep'},h1:'Design your quiz video',sub:'Choose each part, watch the live preview, then copy your code into your Fiverr order. No payment or contact here: everything happens on Fiverr.',
+ en:{durL:'Video length',fit:(n,s)=>'about {n} questions · the video lasts about {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Tap a voice to hear it.',voiceL:'Voice',woman:'Woman',man:'Man',vst:{calm:'calm',young:'young',bright:'bright',friendly:'friendly',upbeat:'upbeat',deep:'deep'},h1:'Design your quiz video',sub:'Choose each part, watch the live preview, then copy your code into your Fiverr order. No payment or contact here: everything happens on Fiverr.',
   s1:'Quiz type',s2:'Your brand',s3:'Background and colors',s4:'Questions',s5:'How many videos?',next:'Next',toCode:'See my code',
   g:{classic:'Classic',geo:'Geography',words:'Words',puzzle:'Puzzles',own:'With your images'},
   own:'For football players, club crests or anime characters, please send the images in your Fiverr order. They belong to their owners (clubs, players, studios), so we only use images you provide and have the right to use. The preview shows placeholders.',
   nameL:'Channel or brand name',nameN:'Shown at the bottom of every video.',logoL:'Logo',upLogo:'Upload logo',remove:'Remove',logoN:'Only for the preview: it stays in your browser and is not uploaded. Send the file in your Fiverr order.',
   pos:'Logo position',mot:'Logo movement',bgL:'Background',patL:'Pattern',upBg:'Upload background image',mainCol:'Main color',cardCol:'Card color',
-  qlang:'Language of the questions',qlangN:'The preview shows sample questions in English or French.',nq:'Questions per video',secs:'Seconds per question',
-  pkgN:'These match the 3 packages on Fiverr.',music:'No background music: our videos only have sound effects (timer, pop, reveal). You can add your own music later.',
+  qlang:'Language of the questions',qlangN:'The preview shows sample questions in the language you choose.',nq:'Questions per video',secs:'Seconds per question',
+  pkgN:'These are the 3 Fiverr packages.',music:'No background music: our videos only have sound effects (timer, pop, reveal). You can add your own music later.',
   pv:'Live preview: the same 3D engine as your videos',outH:'Your design code',copy:'Copy code',copied:'Copied!',
   how1:'Copy this code.',how2:'Paste it in your Fiverr order message.',how3:'Attach your logo (and your own images, if any) to the Fiverr order.',
   foot:'Sample images: simple drawn flags and your device’s emoji. No club crests or real faces are used as examples. · 3D: three.js (MIT) · Emoji: Twemoji (CC BY 4.0) · Flags: flag-icons (MIT)',
   bg:{solid:'Solid color',gradient:'Soft gradient',pattern:'Animated pattern',image:'Your image'},pat:{waves:'Waves',dots:'Dots',stripes:'Stripes',circles:'Circles',checker:'Checker',notebook:'Notebook',grid:'Grid paper',chalk:'Chalkboard',zigzag:'Zigzag',bubbles:'Bubbles',rays:'Rays',hex:'Hexagons',diamonds:'Diamonds'},
   lp:{tl:'Top left',tr:'Top right',bl:'Bottom left',br:'Bottom right',top:'Top',bottom:'Bottom',left:'Left side (vertical)',right:'Right side (vertical)',sides:'Both sides (vertical)'},lm:{still:'Still',bounce:'Soft bounce',slide:'Slide in',fade:'Fade in/out',corners:'Corner to corner'},
   vid:n=>n===1?'1 video':n+' videos',q:n=>n+' questions',noLogo:'no logo',withLogo:'with logo',noName:'no name yet',logo:'YOUR LOGO'},
- es:{voiceL:'Voz',woman:'Mujer',man:'Hombre',vst:{calm:'tranquila',young:'joven',bright:'alegre',friendly:'cercana',upbeat:'enérgica',deep:'grave'},h1:'Diseña tu vídeo de quiz',sub:'Elige cada parte, mira la vista previa en directo y copia tu código en el pedido de Fiverr. Aquí no se paga ni se contacta: todo se hace en Fiverr.',
+ es:{durL:'Duración del vídeo',fit:(n,s)=>'unas {n} preguntas · el vídeo dura unos {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Toca una voz para escucharla.',voiceL:'Voz',woman:'Mujer',man:'Hombre',vst:{calm:'tranquila',young:'joven',bright:'alegre',friendly:'cercana',upbeat:'enérgica',deep:'grave'},h1:'Diseña tu vídeo de quiz',sub:'Elige cada parte, mira la vista previa en directo y copia tu código en el pedido de Fiverr. Aquí no se paga ni se contacta: todo se hace en Fiverr.',
   s1:'Tipo de quiz',s2:'Tu marca',s3:'Fondo y colores',s4:'Preguntas',s5:'¿Cuántos vídeos?',next:'Siguiente',toCode:'Ver mi código',
   g:{classic:'Clásicos',geo:'Geografía',words:'Palabras',puzzle:'Retos',own:'Con tus imágenes'},
   own:'Para jugadores de fútbol, escudos de clubes o personajes de anime, mándanos las imágenes en tu pedido de Fiverr. Son de sus dueños (clubes, jugadores, estudios), así que solo usamos las que tú nos des y tengas derecho a usar. La vista previa muestra imágenes de ejemplo.',
   nameL:'Nombre del canal o marca',nameN:'Sale abajo en cada vídeo.',logoL:'Logo',upLogo:'Subir logo',remove:'Quitar',logoN:'Solo para la vista previa: se queda en tu navegador y no se sube. Manda el archivo en tu pedido de Fiverr.',
   pos:'Posición del logo',mot:'Movimiento del logo',bgL:'Fondo',patL:'Dibujo',upBg:'Subir imagen de fondo',mainCol:'Color principal',cardCol:'Color de las tarjetas',
-  qlang:'Idioma de las preguntas',qlangN:'La vista previa muestra preguntas de ejemplo en inglés o francés.',nq:'Preguntas por vídeo',secs:'Segundos por pregunta',
+  qlang:'Idioma de las preguntas',qlangN:'La vista previa muestra preguntas de ejemplo en el idioma que elijas.',nq:'Preguntas por vídeo',secs:'Segundos por pregunta',
   pkgN:'Son los 3 paquetes de Fiverr.',music:'Sin música de fondo: nuestros vídeos solo llevan efectos de sonido (tiempo, pop, respuesta). Puedes añadir tu música después.',
   pv:'Vista previa en directo: el mismo motor 3D de tus vídeos',outH:'Tu código de diseño',copy:'Copiar código',copied:'¡Copiado!',
   how1:'Copia este código.',how2:'Pégalo en el mensaje de tu pedido de Fiverr.',how3:'Adjunta tu logo (y tus imágenes, si las hay) en el pedido de Fiverr.',
@@ -171,13 +175,13 @@ const T = {
   bg:{solid:'Color liso',gradient:'Degradado suave',pattern:'Fondo animado',image:'Tu imagen'},pat:{waves:'Ondas',dots:'Puntos',stripes:'Rayas',circles:'Círculos',checker:'Cuadros',notebook:'Cuaderno',grid:'Cuadrícula',chalk:'Pizarra',zigzag:'Zigzag',bubbles:'Burbujas',rays:'Rayos',hex:'Hexágonos',diamonds:'Rombos'},
   lp:{tl:'Arriba izq.',tr:'Arriba der.',bl:'Abajo izq.',br:'Abajo der.',top:'Arriba',bottom:'Abajo',left:'Lateral izq. (vertical)',right:'Lateral der. (vertical)',sides:'Los dos laterales (vertical)'},lm:{still:'Quieto',bounce:'Rebote suave',slide:'Deslizar',fade:'Aparecer y desaparecer',corners:'De esquina en esquina'},
   vid:n=>n===1?'1 vídeo':n+' vídeos',q:n=>n+' preguntas',noLogo:'sin logo',withLogo:'con logo',noName:'sin nombre aún',logo:'TU LOGO'},
- fr:{voiceL:'Voix',woman:'Femme',man:'Homme',vst:{calm:'calme',young:'jeune',bright:'joyeuse',friendly:'chaleureuse',upbeat:'énergique',deep:'grave'},h1:'Crée ta vidéo quiz',sub:'Choisis chaque partie, regarde l’aperçu en direct puis copie ton code dans ta commande Fiverr. Aucun paiement ni contact ici : tout se passe sur Fiverr.',
+ fr:{durL:'Durée de la vidéo',fit:(n,s)=>'environ {n} questions · la vidéo dure environ {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Touche une voix pour l’écouter.',voiceL:'Voix',woman:'Femme',man:'Homme',vst:{calm:'calme',young:'jeune',bright:'joyeuse',friendly:'chaleureuse',upbeat:'énergique',deep:'grave'},h1:'Crée ta vidéo quiz',sub:'Choisis chaque partie, regarde l’aperçu en direct puis copie ton code dans ta commande Fiverr. Aucun paiement ni contact ici : tout se passe sur Fiverr.',
   s1:'Type de quiz',s2:'Ta marque',s3:'Fond et couleurs',s4:'Questions',s5:'Combien de vidéos ?',next:'Suivant',toCode:'Voir mon code',
   g:{classic:'Classiques',geo:'Géographie',words:'Mots',puzzle:'Défis',own:'Avec tes images'},
   own:'Pour les joueurs de foot, les logos de clubs ou les personnages d’anime, envoie-nous les images dans ta commande Fiverr. Elles appartiennent à leurs propriétaires (clubs, joueurs, studios) : on utilise seulement celles que tu fournis et que tu as le droit d’utiliser. L’aperçu montre des images d’exemple.',
   nameL:'Nom de la chaîne ou de la marque',nameN:'Affiché en bas de chaque vidéo.',logoL:'Logo',upLogo:'Ajouter le logo',remove:'Retirer',logoN:'Seulement pour l’aperçu : il reste dans ton navigateur et n’est pas envoyé. Envoie le fichier dans ta commande Fiverr.',
   pos:'Position du logo',mot:'Mouvement du logo',bgL:'Fond',patL:'Motif',upBg:'Ajouter une image de fond',mainCol:'Couleur principale',cardCol:'Couleur des cartes',
-  qlang:'Langue des questions',qlangN:'L’aperçu montre des questions d’exemple en anglais ou en français.',nq:'Questions par vidéo',secs:'Secondes par question',
+  qlang:'Langue des questions',qlangN:'L’aperçu montre des questions d’exemple dans la langue choisie.',nq:'Questions par vidéo',secs:'Secondes par question',
   pkgN:'Ce sont les 3 offres Fiverr.',music:'Pas de musique de fond : nos vidéos ont seulement des effets sonores (chrono, pop, réponse). Tu peux ajouter ta musique ensuite.',
   pv:'Aperçu en direct : le même moteur 3D que tes vidéos',outH:'Ton code de design',copy:'Copier le code',copied:'Copié !',
   how1:'Copie ce code.',how2:'Colle-le dans le message de ta commande Fiverr.',how3:'Joins ton logo (et tes images, s’il y en a) à la commande Fiverr.',
@@ -185,13 +189,13 @@ const T = {
   bg:{solid:'Couleur unie',gradient:'Dégradé doux',pattern:'Motif animé',image:'Ton image'},pat:{waves:'Vagues',dots:'Points',stripes:'Rayures',circles:'Cercles',checker:'Damier',notebook:'Cahier',grid:'Quadrillage',chalk:'Tableau noir',zigzag:'Zigzag',bubbles:'Bulles',rays:'Rayons',hex:'Hexagones',diamonds:'Losanges'},
   lp:{tl:'Haut gauche',tr:'Haut droite',bl:'Bas gauche',br:'Bas droite',top:'Haut',bottom:'Bas',left:'Côté gauche (vertical)',right:'Côté droit (vertical)',sides:'Les deux côtés (vertical)'},lm:{still:'Fixe',bounce:'Rebond doux',slide:'Glisser',fade:'Apparaître/disparaître',corners:'De coin en coin'},
   vid:n=>n===1?'1 vidéo':n+' vidéos',q:n=>n+' questions',noLogo:'sans logo',withLogo:'avec logo',noName:'pas encore de nom',logo:'TON LOGO'},
- de:{voiceL:'Stimme',woman:'Frau',man:'Mann',vst:{calm:'ruhig',young:'jung',bright:'fröhlich',friendly:'freundlich',upbeat:'energisch',deep:'tief'},h1:'Gestalte dein Quiz-Video',sub:'Wähle jeden Teil, sieh dir die Live-Vorschau an und kopiere deinen Code in deine Fiverr-Bestellung. Keine Zahlung und kein Kontakt hier: alles läuft über Fiverr.',
+ de:{durL:'Videolänge',fit:(n,s)=>'etwa {n} Fragen · das Video dauert etwa {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Tippe auf eine Stimme, um sie zu hören.',voiceL:'Stimme',woman:'Frau',man:'Mann',vst:{calm:'ruhig',young:'jung',bright:'fröhlich',friendly:'freundlich',upbeat:'energisch',deep:'tief'},h1:'Gestalte dein Quiz-Video',sub:'Wähle jeden Teil, sieh dir die Live-Vorschau an und kopiere deinen Code in deine Fiverr-Bestellung. Keine Zahlung und kein Kontakt hier: alles läuft über Fiverr.',
   s1:'Quiz-Art',s2:'Deine Marke',s3:'Hintergrund und Farben',s4:'Fragen',s5:'Wie viele Videos?',next:'Weiter',toCode:'Meinen Code zeigen',
   g:{classic:'Klassiker',geo:'Geografie',words:'Wörter',puzzle:'Rätsel',own:'Mit deinen Bildern'},
   own:'Für Fußballspieler, Vereinswappen oder Anime-Figuren schickst du uns die Bilder in deiner Fiverr-Bestellung. Sie gehören ihren Eigentümern (Vereine, Spieler, Studios), daher nutzen wir nur Bilder, die du lieferst und verwenden darfst. Die Vorschau zeigt Platzhalter.',
   nameL:'Name des Kanals oder der Marke',nameN:'Erscheint unten in jedem Video.',logoL:'Logo',upLogo:'Logo hochladen',remove:'Entfernen',logoN:'Nur für die Vorschau: Es bleibt in deinem Browser und wird nicht hochgeladen. Schicke die Datei in deiner Fiverr-Bestellung.',
   pos:'Logo-Position',mot:'Logo-Bewegung',bgL:'Hintergrund',patL:'Muster',upBg:'Hintergrundbild hochladen',mainCol:'Hauptfarbe',cardCol:'Kartenfarbe',
-  qlang:'Sprache der Fragen',qlangN:'Die Vorschau zeigt Beispielfragen auf Englisch oder Französisch.',nq:'Fragen pro Video',secs:'Sekunden pro Frage',
+  qlang:'Sprache der Fragen',qlangN:'Die Vorschau zeigt Beispielfragen in der gewählten Sprache.',nq:'Fragen pro Video',secs:'Sekunden pro Frage',
   pkgN:'Das sind die 3 Pakete auf Fiverr.',music:'Keine Hintergrundmusik: Unsere Videos haben nur Soundeffekte (Timer, Pop, Auflösung). Eigene Musik kannst du später hinzufügen.',
   pv:'Live-Vorschau: dieselbe 3D-Engine wie deine Videos',outH:'Dein Design-Code',copy:'Code kopieren',copied:'Kopiert!',
   how1:'Kopiere diesen Code.',how2:'Füge ihn in die Nachricht deiner Fiverr-Bestellung ein.',how3:'Hänge dein Logo (und eigene Bilder, falls vorhanden) an die Fiverr-Bestellung an.',
@@ -199,13 +203,13 @@ const T = {
   bg:{solid:'Einfarbig',gradient:'Sanfter Verlauf',pattern:'Animiertes Muster',image:'Dein Bild'},pat:{waves:'Wellen',dots:'Punkte',stripes:'Streifen',circles:'Kreise',checker:'Karo',notebook:'Heft',grid:'Karopapier',chalk:'Tafel',zigzag:'Zickzack',bubbles:'Blasen',rays:'Strahlen',hex:'Sechsecke',diamonds:'Rauten'},
   lp:{tl:'Oben links',tr:'Oben rechts',bl:'Unten links',br:'Unten rechts',top:'Oben',bottom:'Unten',left:'Linke Seite (senkrecht)',right:'Rechte Seite (senkrecht)',sides:'Beide Seiten (senkrecht)'},lm:{still:'Fest',bounce:'Sanft hüpfen',slide:'Hereingleiten',fade:'Ein-/Ausblenden',corners:'Von Ecke zu Ecke'},
   vid:n=>n===1?'1 Video':n+' Videos',q:n=>n+' Fragen',noLogo:'ohne Logo',withLogo:'mit Logo',noName:'noch kein Name',logo:'DEIN LOGO'},
- pt:{voiceL:'Voz',woman:'Mulher',man:'Homem',vst:{calm:'calma',young:'jovem',bright:'alegre',friendly:'amigável',upbeat:'enérgica',deep:'grave'},h1:'Crie seu vídeo de quiz',sub:'Escolha cada parte, veja a prévia ao vivo e copie seu código no pedido do Fiverr. Nada de pagamento ou contato aqui: tudo acontece no Fiverr.',
+ pt:{durL:'Duração do vídeo',fit:(n,s)=>'cerca de {n} perguntas · o vídeo dura cerca de {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Toque numa voz para ouvir.',voiceL:'Voz',woman:'Mulher',man:'Homem',vst:{calm:'calma',young:'jovem',bright:'alegre',friendly:'amigável',upbeat:'enérgica',deep:'grave'},h1:'Crie seu vídeo de quiz',sub:'Escolha cada parte, veja a prévia ao vivo e copie seu código no pedido do Fiverr. Nada de pagamento ou contato aqui: tudo acontece no Fiverr.',
   s1:'Tipo de quiz',s2:'Sua marca',s3:'Fundo e cores',s4:'Perguntas',s5:'Quantos vídeos?',next:'Próximo',toCode:'Ver meu código',
   g:{classic:'Clássicos',geo:'Geografia',words:'Palavras',puzzle:'Desafios',own:'Com suas imagens'},
   own:'Para jogadores de futebol, escudos de clubes ou personagens de anime, envie as imagens no seu pedido do Fiverr. Elas pertencem aos seus donos (clubes, jogadores, estúdios), então só usamos as imagens que você enviar e tiver direito de usar. A prévia mostra imagens de exemplo.',
   nameL:'Nome do canal ou da marca',nameN:'Aparece embaixo em cada vídeo.',logoL:'Logo',upLogo:'Enviar logo',remove:'Remover',logoN:'Só para a prévia: fica no seu navegador e não é enviado. Mande o arquivo no seu pedido do Fiverr.',
   pos:'Posição do logo',mot:'Movimento do logo',bgL:'Fundo',patL:'Padrão',upBg:'Enviar imagem de fundo',mainCol:'Cor principal',cardCol:'Cor dos cartões',
-  qlang:'Idioma das perguntas',qlangN:'A prévia mostra perguntas de exemplo em inglês ou francês.',nq:'Perguntas por vídeo',secs:'Segundos por pergunta',
+  qlang:'Idioma das perguntas',qlangN:'A prévia mostra perguntas de exemplo no idioma escolhido.',nq:'Perguntas por vídeo',secs:'Segundos por pergunta',
   pkgN:'São os 3 pacotes do Fiverr.',music:'Sem música de fundo: nossos vídeos têm só efeitos sonoros (tempo, pop, resposta). Você pode adicionar sua música depois.',
   pv:'Prévia ao vivo: o mesmo motor 3D dos seus vídeos',outH:'Seu código de design',copy:'Copiar código',copied:'Copiado!',
   how1:'Copie este código.',how2:'Cole na mensagem do seu pedido do Fiverr.',how3:'Anexe seu logo (e suas imagens, se houver) ao pedido do Fiverr.',
@@ -213,13 +217,13 @@ const T = {
   bg:{solid:'Cor sólida',gradient:'Degradê suave',pattern:'Padrão animado',image:'Sua imagem'},pat:{waves:'Ondas',dots:'Pontos',stripes:'Listras',circles:'Círculos',checker:'Xadrez',notebook:'Caderno',grid:'Quadriculado',chalk:'Quadro-negro',zigzag:'Zigue-zague',bubbles:'Bolhas',rays:'Raios',hex:'Hexágonos',diamonds:'Losangos'},
   lp:{tl:'Topo esq.',tr:'Topo dir.',bl:'Baixo esq.',br:'Baixo dir.',top:'Topo',bottom:'Embaixo',left:'Lateral esq. (vertical)',right:'Lateral dir. (vertical)',sides:'Os dois lados (vertical)'},lm:{still:'Parado',bounce:'Pulo suave',slide:'Deslizar',fade:'Aparecer e sumir',corners:'De canto a canto'},
   vid:n=>n===1?'1 vídeo':n+' vídeos',q:n=>n+' perguntas',noLogo:'sem logo',withLogo:'com logo',noName:'ainda sem nome',logo:'SEU LOGO'},
- it:{voiceL:'Voce',woman:'Donna',man:'Uomo',vst:{calm:'calma',young:'giovane',bright:'allegra',friendly:'cordiale',upbeat:'energica',deep:'profonda'},h1:'Crea il tuo video quiz',sub:'Scegli ogni parte, guarda l’anteprima dal vivo e copia il tuo codice nell’ordine Fiverr. Niente pagamenti o contatti qui: tutto avviene su Fiverr.',
+ it:{durL:'Durata del video',fit:(n,s)=>'circa {n} domande · il video dura circa {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Tocca una voce per ascoltarla.',voiceL:'Voce',woman:'Donna',man:'Uomo',vst:{calm:'calma',young:'giovane',bright:'allegra',friendly:'cordiale',upbeat:'energica',deep:'profonda'},h1:'Crea il tuo video quiz',sub:'Scegli ogni parte, guarda l’anteprima dal vivo e copia il tuo codice nell’ordine Fiverr. Niente pagamenti o contatti qui: tutto avviene su Fiverr.',
   s1:'Tipo di quiz',s2:'Il tuo marchio',s3:'Sfondo e colori',s4:'Domande',s5:'Quanti video?',next:'Avanti',toCode:'Vedi il mio codice',
   g:{classic:'Classici',geo:'Geografia',words:'Parole',puzzle:'Sfide',own:'Con le tue immagini'},
   own:'Per calciatori, stemmi di club o personaggi anime, mandaci le immagini nel tuo ordine Fiverr. Appartengono ai loro proprietari (club, giocatori, studi), quindi usiamo solo le immagini che fornisci e che hai il diritto di usare. L’anteprima mostra immagini di esempio.',
   nameL:'Nome del canale o del marchio',nameN:'Appare in basso in ogni video.',logoL:'Logo',upLogo:'Carica logo',remove:'Rimuovi',logoN:'Solo per l’anteprima: resta nel tuo browser e non viene caricato. Invia il file nel tuo ordine Fiverr.',
   pos:'Posizione del logo',mot:'Movimento del logo',bgL:'Sfondo',patL:'Motivo',upBg:'Carica immagine di sfondo',mainCol:'Colore principale',cardCol:'Colore delle carte',
-  qlang:'Lingua delle domande',qlangN:'L’anteprima mostra domande di esempio in inglese o francese.',nq:'Domande per video',secs:'Secondi per domanda',
+  qlang:'Lingua delle domande',qlangN:'L’anteprima mostra domande di esempio nella lingua scelta.',nq:'Domande per video',secs:'Secondi per domanda',
   pkgN:'Sono i 3 pacchetti su Fiverr.',music:'Niente musica di sottofondo: i nostri video hanno solo effetti sonori (timer, pop, risposta). Puoi aggiungere la tua musica dopo.',
   pv:'Anteprima dal vivo: lo stesso motore 3D dei tuoi video',outH:'Il tuo codice di design',copy:'Copia codice',copied:'Copiato!',
   how1:'Copia questo codice.',how2:'Incollalo nel messaggio del tuo ordine Fiverr.',how3:'Allega il tuo logo (e le tue immagini, se ci sono) all’ordine Fiverr.',
@@ -230,7 +234,7 @@ const T = {
 };
 const GROUPS = ['classic', 'geo', 'words', 'puzzle', 'own'];
 let ui = 'en';
-const st = {fmt:0,theme:0,card:0,bgType:2,pattern:0,logoPos:1,logoMotion:0,lang:0,nq:0,secs:1,pkg:0,hasLogo:0,voice:0,name:''};
+const st = {fmt:0,theme:0,card:0,bgType:2,pattern:0,logoPos:1,logoMotion:0,lang:0,dur:6,secs:2,pkg:0,hasLogo:0,voice:0,name:''};
 let logoURL = null, bgURL = null, openSec = 'type';
 try { const u = localStorage.getItem('qzUi'); if (u && T[u]) ui = u; else { const n = (navigator.language || 'en').slice(0, 2); if (T[n]) ui = n; } } catch (e) {}
 const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -271,25 +275,29 @@ function renderForm() {
   chips('lang', QZ.langs, 'lang', l => l.n);
   ['f', 'm'].forEach(g => { const box = document.getElementById(g === 'f' ? 'voiceF' : 'voiceM'); box.innerHTML = '';
     QZ.voices.forEach((v, i) => { if (v.g !== g) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
-      b.textContent = v.id + ' · ' + t.vst[v.st]; b.setAttribute('aria-pressed', st.voice === i); b.onclick = () => { st.voice = i; renderAll(); }; box.appendChild(b); }); });
-  chips('nq', QZ.nq, 'nq', n => String(n));
-  chips('secs', QZ.secs, 'secs', n => n + ' s');
-  chips('pkg', QZ.pkgs, 'pkg', n => t.vid(n));
+      b.textContent = v.id + ' · ' + t.vst[v.st]; b.setAttribute('aria-pressed', st.voice === i); b.onclick = () => { st.voice = i; renderAll(); playVoice(v.id); }; box.appendChild(b); }); });
+  const fit = qzFit(QZ.formats[st.fmt].id, QZ.durs[st.dur], QZ.secs[st.secs]);
+  document.getElementById('dur').value = st.dur; document.getElementById('durV').textContent = QZ.durs[st.dur] + ' s';
+  document.getElementById('secsR').value = st.secs; document.getElementById('secsV').textContent = QZ.secs[st.secs] + ' s';
+  document.getElementById('fit').textContent = t.fit(fit.n, fit.total);
+  chips('pkg', QZ.pkgs, 'pkg', (n, i) => t.vid(n) + ' · $' + QZ.prices[i]);
   document.getElementById('logoClear').hidden = !logoURL;
   /* resumen de cada apartado (se ve aunque esté cerrado) */
   const S2 = (id, x) => document.getElementById('sum-' + id).textContent = x;
   S2('type', QZ.formats[st.fmt].ic + ' ' + QZ.formats[st.fmt][ui]);
   S2('brand', (st.name.trim() || t.noName) + ' · ' + (logoURL ? t.withLogo : t.noLogo));
   S2('look', t.bg[QZ.bgTypes[st.bgType]] + (QZ.bgTypes[st.bgType] === 'pattern' ? ' (' + t.pat[QZ.patterns[st.pattern]] + ')' : ''));
-  S2('qs', QZ.langs[st.lang].n + ' · ' + t[QZ.voices[st.voice].g === 'f' ? 'woman' : 'man'] + ' (' + QZ.voices[st.voice].id + ') · ' + t.q(QZ.nq[st.nq]) + ' · ' + QZ.secs[st.secs] + ' s');
-  S2('pkg', t.vid(QZ.pkgs[st.pkg]));
+  S2('qs', QZ.langs[st.lang].n + ' · ' + t[QZ.voices[st.voice].g === 'f' ? 'woman' : 'man'] + ' (' + QZ.voices[st.voice].id + ') · ' + t.q(qzFit(QZ.formats[st.fmt].id, QZ.durs[st.dur], QZ.secs[st.secs]).n) + ' · ' + QZ.durs[st.dur] + ' s');
+  S2('pkg', t.vid(QZ.pkgs[st.pkg]) + ' · $' + QZ.prices[st.pkg]);
   document.querySelectorAll('.sec').forEach(s => { const o = s.dataset.sec === openSec; s.classList.toggle('open', o); s.querySelector('.body').hidden = !o; s.querySelector('.head').setAttribute('aria-expanded', o); });
 }
+let player = null;
+function playVoice(id) { try { if (player) player.pause(); player = new Audio(`motor/voz/${id}_${QZ.langs[st.lang].id}.mp3`); player.play().catch(() => {}); } catch (e) {} }
 /* ---------- vista previa: el mismo motor 3D de los vídeos ---------- */
 let pvTimer = null, pvKey = '', pvN = 0;
 function renderPreview() {
   const th = QZ.themes[st.theme], bt = QZ.bgTypes[st.bgType], qlang = QZ.langs[st.lang].id;
-  const P = {f: QZ.formats[st.fmt].id, L: qlang === 'fr' ? 'fr' : 'en', secs: QZ.secs[st.secs], nq: QZ.nq[st.nq],
+  const P = {f: QZ.formats[st.fmt].id, lang: qlang, secs: QZ.secs[st.secs], nq: qzFit(QZ.formats[st.fmt].id, QZ.durs[st.dur], QZ.secs[st.secs]).n,
     pal: bt === 'solid' ? [th.c, th.c] : [th.c, th.d], fondo: bt === 'pattern' ? QZ.patterns[st.pattern] : bt,
     frame: QZ.cards[st.card].bg, brand: '@' + ((st.name.trim() || 'YOURCHANNEL').toUpperCase().replace(/\s+/g, '')),
     logo: logoURL, bgImg: bgURL, lp: QZ.logoPos[st.logoPos], lm: QZ.logoMotion[st.logoMotion], logoTxt: 'LOGO', q: matchMedia('(max-width:860px)').matches ? .34 : .5};
@@ -300,7 +308,7 @@ function renderPreview() {
 function renderOut() {
   document.getElementById('code').textContent = qzEncode(st);
   const t = T[ui];
-  const items = [QZ.formats[st.fmt][ui], st.name.trim() || t.noName, logoURL ? t.withLogo : t.noLogo, t.bg[QZ.bgTypes[st.bgType]], QZ.langs[st.lang].n, t.q(QZ.nq[st.nq]) + ' · ' + QZ.secs[st.secs] + ' s', t.vid(QZ.pkgs[st.pkg])];
+  const items = [QZ.formats[st.fmt][ui], st.name.trim() || t.noName, logoURL ? t.withLogo : t.noLogo, t.bg[QZ.bgTypes[st.bgType]], QZ.langs[st.lang].n, t.q(qzFit(QZ.formats[st.fmt].id, QZ.durs[st.dur], QZ.secs[st.secs]).n) + ' · ' + QZ.durs[st.dur] + ' s', t.vid(QZ.pkgs[st.pkg]) + ' · $' + QZ.prices[st.pkg]];
   document.getElementById('summary').innerHTML = items.map(x => `<span>${esc(x)}</span>`).join('');
 }
 function renderAll() { renderForm(); renderPreview(); renderOut(); }
@@ -316,6 +324,8 @@ document.querySelectorAll('.sec').forEach(s => {
   };
 });
 document.getElementById('uiLang').onchange = e => { ui = e.target.value; try { localStorage.setItem('qzUi', ui); } catch (er) {} renderAll(); };
+document.getElementById('dur').addEventListener('input', e => { st.dur = +e.target.value; renderAll(); });
+document.getElementById('secsR').addEventListener('input', e => { st.secs = +e.target.value; renderAll(); });
 document.getElementById('name').addEventListener('input', e => { st.name = e.target.value.slice(0, 30); renderForm(); renderPreview(); renderOut(); });
 document.getElementById('logoFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; if (logoURL) URL.revokeObjectURL(logoURL); logoURL = URL.createObjectURL(f); st.hasLogo = 1; renderAll(); });
 document.getElementById('logoClear').onclick = () => { if (logoURL) URL.revokeObjectURL(logoURL); logoURL = null; st.hasLogo = 0; document.getElementById('logoFile').value = ''; renderAll(); };

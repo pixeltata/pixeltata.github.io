@@ -35,17 +35,21 @@ const QZ = {
     { id: 'en', n: 'English' }, { id: 'es', n: 'Español' }, { id: 'fr', n: 'Français' },
     { id: 'de', n: 'Deutsch' }, { id: 'pt', n: 'Português' }, { id: 'it', n: 'Italiano' },
     { id: 'ar', n: 'العربية' }, { id: 'nl', n: 'Nederlands' }, { id: 'tr', n: 'Türkçe' },
-    { id: 'pl', n: 'Polski' }, { id: 'id', n: 'Bahasa Indonesia' }
+    { id: 'pl', n: 'Polski' }, { id: 'id', n: 'Bahasa Indonesia' }, { id: 'hi', n: 'हिन्दी' },
+    { id: 'ru', n: 'Русский' }, { id: 'ja', n: '日本語' }, { id: 'ko', n: '한국어' }
   ],
   voices: [
     { id: 'Kore', g: 'f', st: 'calm' }, { id: 'Leda', g: 'f', st: 'young' }, { id: 'Zephyr', g: 'f', st: 'bright' },
     { id: 'Achird', g: 'm', st: 'friendly' }, { id: 'Puck', g: 'm', st: 'upbeat' }, { id: 'Orus', g: 'm', st: 'deep' }
   ],
-  nq: [5, 7, 10],
-  secs: [3, 5, 7, 10],
+  durs: [15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+  secs: [3, 4, 5, 6, 7, 8, 9, 10],
+  prices: [5, 20, 35],
+  /* segundos que añade cada pregunta además del tiempo para responder (lectura de la voz + respuesta) */
+  extra: {tf: 5, abc: 4.5, ladder: 4.5, distance: 4.5, more: 4.5, fake: 4.5},
   pkgs: [1, 5, 10],
   /* orden fijo de los campos dentro del código */
-  fields: ['fmt', 'theme', 'card', 'bgType', 'pattern', 'logoPos', 'logoMotion', 'lang', 'nq', 'secs', 'pkg', 'hasLogo', 'voice'],
+  fields: ['fmt', 'theme', 'card', 'bgType', 'pattern', 'logoPos', 'logoMotion', 'lang', 'dur', 'secs', 'pkg', 'hasLogo', 'voice'],
   D36: '0123456789abcdefghijklmnopqrstuvwxyz'
 };
 
@@ -55,8 +59,11 @@ function qzEncode(s) {
   const name = (s.name || '').trim();
   const b = name ? btoa(String.fromCharCode(...new TextEncoder().encode(name))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '';
   body += QZ.D36[qzSum(body, b)];
-  return 'QZ2-' + body.toUpperCase() + (b ? '-' + b : '');
+  return 'QZ3-' + body.toUpperCase() + (b ? '-' + b : '');
 }
+
+/* cuántas preguntas caben en la duración elegida (5 s de inicio y final) */
+function qzFit(fmtId, dur, secs) { const per = secs + (QZ.extra[fmtId] || 3.8); const n = Math.max(1, Math.floor((dur - 5) / per)); return {n, total: Math.round(5 + n * per)}; }
 
 /* control: detecta códigos mal copiados o cambiados */
 function qzSum(body, nameB64) {
@@ -68,13 +75,13 @@ function qzSum(body, nameB64) {
 /* código -> opciones (o null si no es válido) */
 function qzDecode(code) {
   code = (code || '').trim();
-  const m = code.match(/^QZ2-([0-9A-Za-z]{14})(?:-([A-Za-z0-9_-]+))?$/);
+  const m = code.match(/^QZ3-([0-9A-Za-z]{14})(?:-([A-Za-z0-9_-]+))?$/);
   if (!m) return null;
   const body = m[1].toLowerCase(); const vals = [...body.slice(0, 13)].map(ch => QZ.D36.indexOf(ch));
   if (QZ.D36[qzSum(body.slice(0, 13), m[2] || '')] !== body[13]) return null;
   const s = {}; QZ.fields.forEach((k, i) => s[k] = vals[i]);
   const lim = { fmt: QZ.formats.length, theme: QZ.themes.length, card: QZ.cards.length, bgType: QZ.bgTypes.length, pattern: QZ.patterns.length,
-    logoPos: QZ.logoPos.length, logoMotion: QZ.logoMotion.length, lang: QZ.langs.length, nq: QZ.nq.length, secs: QZ.secs.length, pkg: QZ.pkgs.length, hasLogo: 2, voice: QZ.voices.length };
+    logoPos: QZ.logoPos.length, logoMotion: QZ.logoMotion.length, lang: QZ.langs.length, dur: QZ.durs.length, secs: QZ.secs.length, pkg: QZ.pkgs.length, hasLogo: 2, voice: QZ.voices.length };
   for (const k in lim) if (!(s[k] >= 0 && s[k] < lim[k])) return null;
   s.name = '';
   if (m[2]) {

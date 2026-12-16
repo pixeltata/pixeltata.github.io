@@ -27,7 +27,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px 
 <main>
 <h1>Leer código de pedido</h1>
 <div class="box">
-  <label for="c">Pega aquí el código que te ha mandado el cliente (empieza por QZ2-):</label>
+  <label for="c">Pega aquí el código que te ha mandado el cliente (empieza por QZ3-):</label>
   <textarea id="c" spellcheck="false"></textarea>
   <button class="btn" id="go">Leer código</button>
   <div id="msg"></div>
@@ -62,16 +62,17 @@ function leer() {
     ['Color de tarjetas', `<span class="dot" style="background:${cd.bg}"></span>${cd.es} (${cd.bg})`],
     ['Idioma de las preguntas', QZ.langs[s.lang].n],
     ['Voz', (QZ.voices[s.voice].g === 'f' ? 'Mujer' : 'Hombre') + ' · ' + QZ.voices[s.voice].id + ' (voz de Gemini)'],
-    ['Preguntas por vídeo', QZ.nq[s.nq]],
+    ['Duración del vídeo', QZ.durs[s.dur] + ' s'],
     ['Segundos por pregunta', QZ.secs[s.secs]],
-    ['Vídeos del pedido', QZ.pkgs[s.pkg]],
+    ['Preguntas por vídeo', qzFit(f.id, QZ.durs[s.dur], QZ.secs[s.secs]).n + ' (el vídeo dura unos ' + qzFit(f.id, QZ.durs[s.dur], QZ.secs[s.secs]).total + ' s)'],
+    ['Vídeos del pedido', QZ.pkgs[s.pkg] + ' (paquete de ' + QZ.prices[s.pkg] + ' $)'],
     ['Música', 'Sin música de fondo (solo efectos de sonido)']
   ];
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   document.getElementById('tbl').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${a.startsWith('Color') ? b : esc(b)}</td></tr>`).join('');
   const data = {formato: f.id, nombre_canal: s.name, logo: !!s.hasLogo, logo_posicion: QZ.logoPos[s.logoPos], logo_movimiento: QZ.logoMotion[s.logoMotion],
     fondo: bt, patron: bt === 'pattern' ? QZ.patterns[s.pattern] : null, color_principal: th.c, color_oscuro: th.d, tarjeta: cd.bg, texto_tarjeta: cd.fg,
-    idioma: QZ.langs[s.lang].id, voz: QZ.voices[s.voice].id, preguntas: QZ.nq[s.nq], segundos: QZ.secs[s.secs], videos: QZ.pkgs[s.pkg], musica: false, imagenes_del_cliente: !!f.own};
+    idioma: QZ.langs[s.lang].id, voz: QZ.voices[s.voice].id, duracion: QZ.durs[s.dur], preguntas: qzFit(f.id, QZ.durs[s.dur], QZ.secs[s.secs]).n, segundos: QZ.secs[s.secs], videos: QZ.pkgs[s.pkg], musica: false, imagenes_del_cliente: !!f.own};
   document.getElementById('json').textContent = JSON.stringify(data, null, 1);
   res.hidden = false;
 }

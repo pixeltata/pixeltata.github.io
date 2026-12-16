@@ -3,10 +3,19 @@
 // Lee job.json (tiempos ya calculados por rondas.py). render: window.renderAt(t) -> jpeg dataURL.
 // Formatos: kind 'stages' (silueta → borroso → zoom… y revelado) y kind 'options' (foto + 3 opciones A/B/C).
 import * as THREE from 'three';
+import {I18N, ORDER, FONT} from './i18n.js';
 const P = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));   // opciones elegidas en la página
-const J = await (await fetch(`./f/${P.f || 'tf'}_${P.L || 'en'}.json`)).json();
+const QL = I18N[P.lang] ? P.lang : 'en', FMT = ORDER.includes(P.f) ? P.f : 'tf';
+const FR = ['abc', 'anagram', 'anime', 'bag', 'craft', 'flags', 'football', 'ladder', 'phone', 'tf'];   // tipos con tarjeta real en francés
+const J = await (await fetch(`./f/${FMT}_${QL === 'fr' && FR.includes(FMT) ? 'fr' : 'en'}.json`)).json();
 { const r = J.rounds[0], secs = P.secs || 5; Object.assign(r, {t0: 0, tBar0: 1.2, tReveal: 1.2 + secs, tEnd: 1.2 + secs + 2.4, stages: []});
   r.img = 'f/' + r.img; if (r.rev) r.rev = 'f/' + r.rev; J.end = {t0: 1e9}; J.total = r.tEnd;
+  const D = I18N[QL], OPT = {tf: 'tf', abc: 'ab', ladder: 'la', flags: 'fl', phone: 'ph', firstlast: 'fi', craft: 'cr', bag: 'ba', more: 'mo', fake: 'fk'};
+  J.title = D.t[ORDER.indexOf(FMT)];
+  if (OPT[FMT]) r.options = D[OPT[FMT]].slice();
+  if (FMT === 'abc') r.ok = 2;
+  if (FMT === 'football' || FMT === 'anime') r.options = [1, 2, 3].map(n => (FMT === 'football' ? D.pl : D.ch) + ' ' + n);
+  r.name = FMT === 'anagram' ? D.an : FMT === 'distance' ? r.name : r.options[r.ok].toLocaleUpperCase(QL);
   J.pal = P.pal || ['#1d4ed8', '#1e3a8a']; J.fondo = P.fondo || 'waves'; J.brand = P.brand || '@YOURCHANNEL'; J.wide = false; }
 const WIDE = !!J.wide; const W = WIDE ? 1920 : 1080, H = WIDE ? 1080 : 1920;   // wide = vídeo largo horizontal
 const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
@@ -15,8 +24,51 @@ const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(40, W / H, .1, 200); cam.position.set(0, 0, 24);
 scene.add(new THREE.AmbientLight('#ffffff', 1.6)); const key = new THREE.DirectionalLight('#ffffff', 1.5); key.position.set(4, 6, 10); scene.add(key);
 const ff = new FontFace('Lilita One', 'url(./LilitaOne-400.woff)'); await ff.load(); document.fonts.add(ff);
-const F = n => `${n}px "Lilita One"`;
+const FAM = FONT[QL] || null;
+if (FAM) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${FAM.replace(/ /g, '+')}:wght@900&display=swap`; document.head.appendChild(l);
+  await new Promise(r => { l.onload = r; l.onerror = r; setTimeout(r, 4000); }); try { await document.fonts.load(`900 60px "${FAM}"`, I18N[QL].t.join('') + I18N[QL].st); } catch (e) {} }
+// letras latinas que Lilita One no tiene (ć, ł, ő…): se toman de Noto Sans solo para esas letras
+const EXTRA = !FAM && ['pl', 'tr', 'nl', 'de', 'it', 'pt', 'es', 'fr', 'id'].includes(QL);
+if (EXTRA) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@800&display=swap'; document.head.appendChild(l);
+  await new Promise(r => { l.onload = r; l.onerror = r; setTimeout(r, 4000); }); try { await document.fonts.load('60px "Noto Sans"', 'ćłńśźżąęőűı'); } catch (e) {} }
+const F = n => FAM ? `900 ${n}px "${FAM}", "Lilita One"` : EXTRA ? `${n}px "Lilita One", "Noto Sans"` : `${n}px "Lilita One"`;
 const loadImg = url => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = url; });
+const DRAWN = ['tf', 'abc', 'ladder', 'firstlast', 'anagram', 'more', 'fake', 'football', 'anime'];
+if (DRAWN.includes(FMT) && (FMT === 'abc' || QL !== 'en' && !(QL === 'fr' && FR.includes(FMT)))) {
+  const D = I18N[QL], r = J.rounds[0], CW = 1200, CHh = 900, EM = {};
+  for (const c of ['1f419', '1f30a', '1f30d', '1f577', '1f41c', '1f980', '1f50d', '1f43e', '1f43c']) EM[c] = await loadImg(`./f/e/${c}.png`);
+  const seg = w => [...new Intl.Segmenter(QL, {granularity: 'grapheme'}).segment(w)].map(x => x.segment);
+  const mk = draw => { const c = document.createElement('canvas'); c.width = CW; c.height = CHh; const g = c.getContext('2d'); g.direction = QL === 'ar' ? 'rtl' : 'ltr'; draw(g); return c.toDataURL('image/png'); };
+  const ct = (g, x, y, t, s, col, mw) => { g.font = F(s); while (g.measureText(t).width > mw && s > 20) { s -= 4; g.font = F(s); } g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+  const wrapT = (g, t, s, mw) => { g.font = F(s); const words = /\s/.test(t) ? t.split(' ') : seg(t); const sep = /\s/.test(t) ? ' ' : ''; const out = []; let cur = '';
+    for (const w of words) { const nx = cur ? cur + sep + w : w; if (g.measureText(nx).width <= mw || !cur) cur = nx; else { out.push(cur); cur = w; } } out.push(cur); return out; };
+  const para = (g, t, y, s, col) => { let L = wrapT(g, t, s, 1040); while (L.length > 3 && s > 50) { s -= 8; L = wrapT(g, t, s, 1040); } L.forEach((l, i) => ct(g, CW / 2, y + (i - (L.length - 1) / 2) * s * 1.18, l, s, col, 1080)); };
+  const rrp = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  const em = (g, c, x, y, s) => EM[c] && g.drawImage(EM[c], x, y, s, s);
+  const paper = (g, bg, lines) => { g.fillStyle = bg; g.fillRect(0, 0, CW, CHh); if (lines) { g.fillStyle = lines; for (let y = 60; y < CHh; y += 64) g.fillRect(0, y, CW, 4); } };
+  const tiles = (g, arr, y, col, mode) => { const n = arr.length, gap = 14, sz = Math.min(n <= 4 ? 230 : 170, (CW - 80 - (n - 1) * gap) / n), x0 = (CW - (n * sz + (n - 1) * gap)) / 2;
+    arr.forEach((ch, i) => { const x = x0 + i * (sz + gap), yy = y + (mode === 'jump' ? (i % 2 ? -50 : 0) : 0), vis = mode !== 'ends' || i === 0 || i === n - 1;
+      g.fillStyle = 'rgba(0,0,0,.18)'; rrp(g, x + 6, yy + 12, sz, sz, 26); g.fill();
+      g.fillStyle = mode === 'ends' ? (vis ? '#ea580c' : '#fed7aa') : col; rrp(g, x, yy, sz, sz, 26); g.fill(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
+      ct(g, x + sz / 2, yy + sz / 2 + 4, vis ? ch : '?', sz * .6, '#fff', sz * .9); }); };
+  let A = null, B = null;
+  if (FMT === 'tf' || FMT === 'abc') A = mk(g => { paper(g, '#fdf6ec', '#f3e6d3'); em(g, FMT === 'tf' ? '1f419' : '1f30a', 485, 40, 230); para(g, FMT === 'tf' ? D.st : D.aq, 560, 110, '#1f2937'); });
+  if (FMT === 'ladder') A = mk(g => { paper(g, '#fdf6ec', '#f3e6d3'); ct(g, CW / 2, 130, D.lv, 80, '#c2410c', 1000); para(g, D.lq, 500, 110, '#1f2937'); });
+  if (FMT === 'firstlast') { const w = seg(D.fw); const head = g => { paper(g, '#fff7ed'); em(g, '1f30d', 380, 120, 110); ct(g, 660, 178, D.co, 90, '#9a3412', 520); };
+    A = mk(g => { head(g); tiles(g, w, 430, '#ea580c', 'ends'); }); B = mk(g => { head(g); tiles(g, w, 430, '#16a34a', 'all'); }); }
+  if (FMT === 'anagram') { const w = seg(D.an), sc = [...w.filter((_, i) => i % 2), ...w.filter((_, i) => !(i % 2))].reverse();
+    A = mk(g => { paper(g, '#f5f3ff'); tiles(g, sc, 400, '#7c3aed', 'jump'); }); B = mk(g => { paper(g, '#f5f3ff'); tiles(g, w, 380, '#16a34a', 'all'); }); }
+  if (FMT === 'more') { const box = (g, nums) => { paper(g, '#f0fdf4'); ct(g, CW / 2, 120, D.mq, 100, '#166534', 1000);
+      ['1f577', '1f41c', '1f980'].forEach((c, k) => { const cx = 220 + k * 380, win = nums && k === 2; g.fillStyle = win ? '#22c55e' : '#fff'; rrp(g, cx - 160, 230, 320, 560, 50); g.fill(); g.lineWidth = 8; g.strokeStyle = '#16a34a'; g.stroke();
+        em(g, c, cx - 115, 290, 230); ct(g, cx, 610, 'ABC'[k], 90, win ? '#fff' : '#166534', 200); ct(g, cx, 715, nums ? String(nums[k]) : '?', 90, win ? '#fff' : '#86efac', 200); }); };
+    A = mk(g => box(g, null)); B = mk(g => box(g, [8, 6, 10])); }
+  if (FMT === 'fake') { A = mk(g => { paper(g, '#faf5ff'); em(g, '1f50d', 300, 110, 260); em(g, '1f43e', 640, 110, 260); ct(g, CW / 2, 560, D.kc, 120, '#6b21a8', 1000); ct(g, CW / 2, 710, D.ks, 80, '#a855f7', 1000); });
+    B = mk(g => { paper(g, '#faf5ff'); em(g, '1f43c', 435, 170, 330); ct(g, CW / 2, 640, D.fk[1].toLocaleUpperCase(QL), 130, '#6b21a8', 1000);
+      g.fillStyle = '#dc2626'; g.beginPath(); g.arc(140, 140, 90, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 26; g.lineCap = 'round'; g.beginPath(); g.moveTo(100, 100); g.lineTo(180, 180); g.moveTo(180, 100); g.lineTo(100, 180); g.stroke(); }); }
+  if (FMT === 'football' || FMT === 'anime') A = mk(g => { paper(g, '#e5e7eb'); g.fillStyle = '#9ca3af'; g.beginPath(); g.arc(600, 240, 120, 0, 7); g.fill(); rrp(g, 360, 400, 480, 360, 200); g.fill();
+    if (FMT === 'football') ct(g, 600, 580, '10', 150, '#fff', 300); ct(g, CW / 2, 820, FMT === 'football' ? D.yp : D.yc, 80, '#374151', 1100); });
+  if (A) { r.img = A; r.rev = B; }
+}
 function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; if (draw) draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.canvas = c; return t; }
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
@@ -110,8 +162,16 @@ const endA = planeOf(plateTex(J.end1, '#facc15'), 7.6, 2.0), endB = planeOf(plat
 endA.position.set(0, 1.4, 3); endB.position.set(0, -.8, 3); if (WIDE) { endA.position.y = 1.0; endB.position.y = -1.0; } scene.add(endA, endB);
 
 // ---------- imágenes y modos (silueta, borroso, zoom, píxeles, completo) ----------
-const IMGS = await Promise.all(J.rounds.map(r => loadImg('./' + r.img)));
-const REVS = await Promise.all(J.rounds.map(r => r.rev ? loadImg('./' + r.rev) : null));
+function bgMove(t) { const f = J.fondo; bg.rotation.z = 0; bg.position.x = 0; bg.position.y = 0; bg.scale.setScalar(1);
+  if (['stripes', 'zigzag', 'waves'].includes(f)) bg.position.x = -t * .55;
+  else if (f === 'bubbles') bg.position.y = t * .4;
+  else if (['notebook', 'grid'].includes(f)) bg.position.y = -t * .38;
+  else if (['dots', 'checker', 'diamonds', 'hex'].includes(f)) { bg.position.x = t * .32; bg.position.y = -t * .32; }
+  else if (f === 'rays') bg.rotation.z = t * .08;
+  else if (f === 'circles') bg.scale.setScalar(1 + .07 * Math.sin(t * 1.3));
+  else bg.scale.setScalar(1 + .035 * Math.sin(t * .7)); }
+const IMGS = await Promise.all(J.rounds.map(r => loadImg(r.img.startsWith('data:') ? r.img : './' + r.img)));
+const REVS = await Promise.all(J.rounds.map(r => r.rev ? loadImg(r.rev.startsWith('data:') ? r.rev : './' + r.rev) : null));
 const INNER = J.inner;
 function base(g, r, img, inner) { const w = PXW, h = PXH;
   if (r.src === 'photo') { // foto real: llena la tarjeta (cover) centrada en el foco
@@ -159,7 +219,7 @@ const VOX = J.rounds.map(r => (r.vox || []).map(it => { const n = it.px.length; 
 
 // ---------- línea de tiempo ----------
 function apply(t) {
-  bg.rotation.z = t * .05; let barP = null;
+  bgMove(t); let barP = null;
   const R = J.rounds; let ri = R.findIndex((r, i) => t >= r.t0 && (i === R.length - 1 || t < R[i + 1].t0));
   const inEnd = t >= J.end.t0;
   title.scale.setScalar((WIDE ? .8 : 1) * eb(t / .45) * (inEnd ? 1 - eo((t - J.end.t0) / .3) : 1) + 1e-4); title.rotation.z = .02 * Math.sin(t * 1.3);
@@ -204,13 +264,13 @@ function logoTex() { return tex(400, 400, (g, w, h) => {
   if (LOGO) { const s = Math.min(w / LOGO.width, h / LOGO.height); g.drawImage(LOGO, (w - LOGO.width * s) / 2, (h - LOGO.height * s) / 2, LOGO.width * s, LOGO.height * s); return; }
   rr(g, 14, 14, w - 28, h - 28, 70); g.fillStyle = 'rgba(0,0,0,.25)'; g.fill(); g.setLineDash([28, 20]); g.lineWidth = 14; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
   g.fillStyle = '#fff'; g.font = F(78); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(P.logoTxt || 'LOGO', w / 2, h / 2 + 4); }); }
-const CORNERS = {tl: [-3.4, 7.05], tr: [3.4, 7.05], bl: [-3.05, -6.55], br: [3.05, -6.55], top: [0, 7.0], bottom: [0, -6.45]};
-const logoM = planeOf(logoTex(), 1.0, 1.0); logoM.position.z = 4; scene.add(logoM); logoM.visible = !VERT;
+const CORNERS = {tl: [-3.3, 6.7], tr: [3.3, 6.7], bl: [-3.3, -6.65], br: [3.3, -6.65], top: [0, 6.75], bottom: [0, -6.65]};
+const logoM = planeOf(logoTex(), .95, .95); logoM.position.z = 4; scene.add(logoM); logoM.visible = !VERT;
 const sideT = tex(1800, 220, (g, w, h) => { g.fillStyle = 'rgba(255,255,255,.62)'; let s = 150; g.font = F(s); while (g.measureText(NAME).width > w - 40) { s -= 8; g.font = F(s); }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(NAME.toUpperCase(), w / 2, h / 2 + 6); });
 const SIDES = [];
-if (['left', 'sides'].includes(LP)) { const m = planeOf(sideT, 9.0, 1.1); m.rotation.z = Math.PI / 2; m.position.set(-3.45, .4, 4); SIDES.push(m); }
-if (['right', 'sides'].includes(LP)) { const m = planeOf(sideT, 9.0, 1.1); m.rotation.z = -Math.PI / 2; m.position.set(3.45, .4, 4); SIDES.push(m); }
+if (['left', 'sides'].includes(LP)) { const m = planeOf(sideT, 7.0, .85); m.rotation.z = Math.PI / 2; m.position.set(-3.62, .4, 4); SIDES.push(m); }
+if (['right', 'sides'].includes(LP)) { const m = planeOf(sideT, 7.0, .85); m.rotation.z = -Math.PI / 2; m.position.set(3.62, .4, 4); SIDES.push(m); }
 SIDES.forEach(m => scene.add(m));
 if (VERT) OPTS.flat().forEach(m => m.scale.x = .9);
 function moveLogo(t) {
@@ -228,4 +288,4 @@ window.renderAt = t => { apply(t); cam.position.set(.5 * Math.sin(t * .4), .3, C
 window.setT = t => { apply(t); cam.position.set(.5 * Math.sin(t * .4), .3, CZ); cam.lookAt(0, 0, 0); renderer.render(scene, cam); return 1; };
 window.ready = true;
 const T0 = performance.now();
-(function loop() { const t = ((performance.now() - T0) / 1000) % J.total; apply(t); moveLogo(t); cam.position.set(.5 * Math.sin(t * .4), .3, CZ); cam.lookAt(0, 0, 0); renderer.render(scene, cam); requestAnimationFrame(loop); })();
+(function loop() { const t = P.freeze != null ? P.freeze : ((performance.now() - T0) / 1000) % J.total; apply(t); moveLogo(t); cam.position.set(.5 * Math.sin(t * .4), .3, CZ); cam.lookAt(0, 0, 0); renderer.render(scene, cam); requestAnimationFrame(loop); })();
