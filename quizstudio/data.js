@@ -29,7 +29,7 @@ const QZ = {
   ],
   bgTypes: ['solid', 'gradient', 'pattern', 'image'],
   patterns: ['waves', 'dots', 'stripes', 'circles', 'checker', 'notebook', 'grid', 'chalk', 'zigzag', 'bubbles', 'plus'],
-  logoPos: ['tl', 'tr', 'bl', 'br', 'top', 'bottom'],
+  logoPos: ['tl', 'tr', 'bl', 'br', 'top', 'bottom', 'left', 'right', 'sides'],
   logoMotion: ['still', 'bounce', 'slide', 'fade'],
   langs: [
     { id: 'en', n: 'English' }, { id: 'es', n: 'Español' }, { id: 'fr', n: 'Français' },
