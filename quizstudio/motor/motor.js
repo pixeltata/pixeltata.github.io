@@ -3,7 +3,7 @@
 // Lee job.json (tiempos ya calculados por rondas.py). render: window.renderAt(t) -> jpeg dataURL.
 // Formatos: kind 'stages' (silueta → borroso → zoom… y revelado) y kind 'options' (foto + 3 opciones A/B/C).
 import * as THREE from 'three';
-import {I18N, ORDER, FONT} from './i18n.js';
+import {I18N, ORDER, FONT} from './i18n.js?v=20261217a';
 const P = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));   // opciones elegidas en la página
 const QL = I18N[P.lang] ? P.lang : 'en', FMT = ORDER.includes(P.f) ? P.f : 'tf';
 const FR = ['abc', 'anagram', 'anime', 'bag', 'craft', 'flags', 'football', 'ladder', 'phone', 'tf'];   // tipos con tarjeta real en francés
