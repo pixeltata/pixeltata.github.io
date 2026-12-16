@@ -31,7 +31,9 @@ const QZ = {
   patterns: ['waves', 'dots', 'stripes', 'circles', 'checker', 'notebook', 'grid', 'chalk', 'zigzag', 'bubbles', 'rays', 'hex', 'diamonds'],
   logoPos: ['tl', 'tr', 'bl', 'br', 'top', 'bottom', 'left', 'right', 'sides'],
   logoMotion: ['still', 'bounce', 'slide', 'fade', 'corners'],
-  logoShape: ['original', 'rounded', 'circle'],
+  logoShape: ['rounded', 'circle'],
+  titleStyle: ['white', 'color', 'dark', 'none'],
+  titleColors: ['#f43f5e', '#f59e0b', '#facc15', '#22c55e', '#0ea5e9', '#8b5cf6', '#ffffff'],
   langs: [
     { id: 'en', n: 'English' }, { id: 'es', n: 'Español' }, { id: 'fr', n: 'Français' },
     { id: 'de', n: 'Deutsch' }, { id: 'pt', n: 'Português' }, { id: 'it', n: 'Italiano' },
@@ -50,7 +52,7 @@ const QZ = {
   extra: {tf: 5, abc: 4.5, ladder: 4.5, distance: 4.5, more: 4.5, fake: 4.5},
   pkgs: [1, 5, 10],
   /* orden fijo de los campos dentro del código */
-  fields: ['fmt', 'theme', 'card', 'bgType', 'pattern', 'logoPos', 'logoMotion', 'lang', 'dur', 'secs', 'pkg', 'hasLogo', 'voice', 'logoShape'],
+  fields: ['fmt', 'theme', 'card', 'bgType', 'pattern', 'logoPos', 'logoMotion', 'lang', 'dur', 'secs', 'pkg', 'hasLogo', 'voice', 'logoShape', 'titleStyle', 'titleColor'],
   D36: '0123456789abcdefghijklmnopqrstuvwxyz'
 };
 
@@ -60,7 +62,7 @@ function qzEncode(s) {
   const name = (s.name || '').trim();
   const b = name ? btoa(String.fromCharCode(...new TextEncoder().encode(name))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '';
   body += QZ.D36[qzSum(body, b)];
-  return 'QZ4-' + body.toUpperCase() + (b ? '-' + b : '');
+  return 'QZ5-' + body.toUpperCase() + (b ? '-' + b : '');
 }
 
 /* cuántas preguntas caben en la duración elegida (5 s de inicio y final) */
@@ -76,13 +78,13 @@ function qzSum(body, nameB64) {
 /* código -> opciones (o null si no es válido) */
 function qzDecode(code) {
   code = (code || '').trim();
-  const m = code.match(/^QZ4-([0-9A-Za-z]{15})(?:-([A-Za-z0-9_-]+))?$/);
+  const m = code.match(/^QZ5-([0-9A-Za-z]{17})(?:-([A-Za-z0-9_-]+))?$/);
   if (!m) return null;
-  const body = m[1].toLowerCase(); const vals = [...body.slice(0, 14)].map(ch => QZ.D36.indexOf(ch));
-  if (QZ.D36[qzSum(body.slice(0, 14), m[2] || '')] !== body[14]) return null;
+  const body = m[1].toLowerCase(); const vals = [...body.slice(0, 16)].map(ch => QZ.D36.indexOf(ch));
+  if (QZ.D36[qzSum(body.slice(0, 16), m[2] || '')] !== body[16]) return null;
   const s = {}; QZ.fields.forEach((k, i) => s[k] = vals[i]);
   const lim = { fmt: QZ.formats.length, theme: QZ.themes.length, card: QZ.cards.length, bgType: QZ.bgTypes.length, pattern: QZ.patterns.length,
-    logoPos: QZ.logoPos.length, logoMotion: QZ.logoMotion.length, lang: QZ.langs.length, dur: QZ.durs.length, secs: QZ.secs.length, pkg: QZ.pkgs.length, hasLogo: 2, voice: QZ.voices.length, logoShape: QZ.logoShape.length };
+    logoPos: QZ.logoPos.length, logoMotion: QZ.logoMotion.length, lang: QZ.langs.length, dur: QZ.durs.length, secs: QZ.secs.length, pkg: QZ.pkgs.length, hasLogo: 2, voice: QZ.voices.length, logoShape: QZ.logoShape.length, titleStyle: QZ.titleStyle.length, titleColor: QZ.titleColors.length };
   for (const k in lim) if (!(s[k] >= 0 && s[k] < lim[k])) return null;
   s.name = '';
   if (m[2]) {

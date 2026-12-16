@@ -128,13 +128,14 @@ const cardShadow = new THREE.Mesh(new THREE.PlaneGeometry(CW * 1.02, CH * 1.02),
 cardShadow.position.set((J.cardX ?? CX) + .35, card.position.y - .35, -1.2); scene.add(cardShadow);
 
 // ---------- placas de texto ----------
-function plateTex(text, col, w = 1600, h = 420, fs = 190, bgc = '#fff') { return tex(w, h, (g) => {
+function plateTex(text, col, w = 1600, h = 420, fs = 190, bgc = '#fff', sty = 'white') { return tex(w, h, (g) => {
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  rr(g, 20, 20, w - 40, h - 40, 120); g.fillStyle = bgc; g.fill(); g.lineWidth = 16; g.strokeStyle = '#111'; g.stroke();
+  if (sty !== 'none') { const fill = sty === 'color' ? (P.pal || ['#1d4ed8', '#1e3a8a'])[1] : sty === 'dark' ? '#1c1c1f' : bgc;
+    rr(g, 20, 20, w - 40, h - 40, 120); g.fillStyle = fill; g.fill(); g.lineWidth = 16; g.strokeStyle = sty === 'white' ? '#111' : '#fff'; g.stroke(); }
   let s = fs; g.font = F(s); while (g.measureText(text).width > w - 160) { s -= 8; g.font = F(s); }
   g.lineWidth = 26; g.strokeStyle = '#111'; g.strokeText(text, w / 2, h / 2 + 8); g.fillStyle = col; g.fillText(text, w / 2, h / 2 + 8); }); }
 const planeOf = (t, pw, ph) => new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({map: t, transparent: true}));
-const title = planeOf(plateTex(J.title, J.titleCol || '#f43f5e'), 7.6, 2.0); title.position.set(0, WIDE ? 4.15 : LY.title, 2); if (WIDE) title.scale.setScalar(.8); scene.add(title);
+const title = planeOf(plateTex(J.title, P.tc || J.titleCol || '#f43f5e', 1600, 420, 190, '#fff', P.ts || 'white'), 7.6, 2.0); title.position.set(0, WIDE ? 4.15 : LY.title, 2); if (WIDE) title.scale.setScalar(.8); scene.add(title);
 const counterC = tex(600, 150); const counter = planeOf(counterC, 2.4, .6); if (WIDE) counter.position.set(4.3, card.position.y + 3.2, 2.1); else counter.position.set(0, LY.counter, 2.1); scene.add(counter);
 function drawCounter(txt) { const g = counterC.canvas.getContext('2d'); g.clearRect(0, 0, 600, 150); rr(g, 10, 10, 580, 130, 65); g.fillStyle = 'rgba(0,0,0,.5)'; g.fill();
   g.fillStyle = '#fff'; g.font = F(90); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 300, 80); counterC.needsUpdate = true; }
@@ -260,7 +261,7 @@ function apply(t) {
 // ---------- logo del cliente y nombre en vertical ----------
 const LOGO = P.logo ? await loadImg(P.logo) : null; const LP = P.lp || 'tr', LM = P.lm || 'still';
 const VERT = ['left', 'right', 'sides'].includes(LP); const NAME = (P.brand || '@YOURCHANNEL').replace(/^@/, '');
-const LS = P.ls || 'original';   // forma del logo: original, cuadrado redondeado o redondo
+const LS = P.ls === 'circle' ? 'circle' : 'rounded';   // forma del logo: original, cuadrado redondeado o redondo
 function logoTex() { return tex(400, 400, (g, w, h) => {
   const shape = (p) => { g.beginPath(); if (LS === 'circle') g.arc(w / 2, h / 2, w / 2 - p, 0, Math.PI * 2); else g.roundRect(p, p, w - 2 * p, h - 2 * p, LS === 'rounded' ? 80 : 70); };
   if (LOGO) { if (LS === 'original') { const s = Math.min(w / LOGO.width, h / LOGO.height); g.drawImage(LOGO, (w - LOGO.width * s) / 2, (h - LOGO.height * s) / 2, LOGO.width * s, LOGO.height * s); return; }
@@ -297,10 +298,10 @@ const SND = parent !== window && P.freeze == null; let prevT = -1, tickOn = fals
 const send = m => { try { parent.postMessage(m, location.origin); } catch (e) {} };
 function sounds(t) { if (!SND) return; const r = J.rounds[0]; const hit = a => prevT <= t ? (prevT < a && t >= a) : (prevT < a || t >= a);
   if (prevT < 0) { prevT = t; return; }
-  if (hit(.05)) send({sfx: 'whoosh', g: .3});
-  if (J.kind === 'stages') (r.stages || []).forEach((s, i) => { if (i > 0 && hit(s.t)) send({sfx: 'pop', g: .3}); });
-  else (OPTS[0] || []).forEach((_, i) => { if (hit(r.t0 + .35 + i * .12)) send({sfx: 'pop', g: .22}); });
-  if (hit(r.tReveal)) send({sfx: 'pop', g: .75});
+  if (hit(.05)) send({sfx: 'whoosh', g: .12});
+  if (J.kind === 'stages') (r.stages || []).forEach((s, i) => { if (i > 0 && hit(s.t)) send({sfx: 'pop', g: .1}); });
+  else (OPTS[0] || []).forEach((_, i) => { if (hit(r.t0 + .35 + i * .12)) send({sfx: 'pop', g: .08}); });
+  if (hit(r.tReveal)) send({sfx: 'pop', g: .3});
   const on = t >= r.tBar0 && t < r.tReveal; if (on !== tickOn) { tickOn = on; send({sfx: 'tick', on}); }
   prevT = t; }
 (function loop() { const t = P.freeze != null ? P.freeze : ((performance.now() - T0) / 1000) % J.total; apply(t); sounds(t); moveLogo(t); cam.position.set(.5 * Math.sin(t * .4), .3, CZ); cam.lookAt(0, 0, 0); renderer.render(scene, cam); requestAnimationFrame(loop); })();

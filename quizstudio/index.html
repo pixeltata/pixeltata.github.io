@@ -9,25 +9,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f1ec;--panel:#ffffff;--fg:#1d1b18;--muted:#625b51;--line:#e4ddd2;--accent:#0f766e;--accent-fg:#ffffff;--soft:#e6f2f0;--warn:#fff4dc;--warn-line:#e8c77a;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171614;--panel:#22201d;--fg:#f3efe8;--muted:#b8b0a4;--line:#38342e;--accent:#3fb3a6;--accent-fg:#0d1f1d;--soft:#1f3532;--warn:#3a2f17;--warn-line:#8a6a2a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#171614;--panel:#22201d;--fg:#f3efe8;--muted:#b8b0a4;--line:#38342e;--accent:#3fb3a6;--accent-fg:#0d1f1d;--soft:#1f3532;--warn:#3a2f17;--warn-line:#8a6a2a;color-scheme:dark}
+:root{--bg:#f3f5f8;--panel:#ffffff;--fg:#17202b;--muted:#5b6675;--line:#e1e6ee;--accent:#0f766e;--accent-fg:#ffffff;--soft:#e7f3f1;--warn:#fff7e6;--warn-line:#f0d28c;--shadow:0 1px 2px #17202b0d,0 6px 20px #17202b0f;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
 button{font:inherit;color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding-block:18px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header.top{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}
 .brand .mark{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font:22px 'Lilita One',system-ui}
 .brand b{font:24px 'Lilita One',system-ui;letter-spacing:.3px}
 select.ui{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:7px 14px;font:700 15px Nunito,system-ui;cursor:pointer}
-.hero{margin:16px 0 20px;max-width:62ch}
+.hero{margin:26px 0 22px;max-width:62ch}
 .hero h1{font:clamp(28px,5vw,40px)/1.1 'Lilita One',system-ui;margin:0 0 6px;text-wrap:balance}
 .hero p{margin:0;color:var(--muted)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
 .acc{display:flex;flex-direction:column;gap:10px}
-.sec{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
 .sec>.head{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;background:none;border:0;cursor:pointer;text-align:left}
 .head .n{flex:none;width:30px;height:30px;border-radius:999px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800}
 .head .tx{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -44,7 +42,7 @@ select.ui{border:1px solid var(--line);background:var(--panel);color:var(--fg);b
 #fmtGroups .lbl{margin:8px 0 0}
 .group{display:flex;flex-direction:column;gap:8px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
-.fcard{display:flex;align-items:center;gap:10px;min-height:64px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;font-weight:700;font-size:14px;line-height:1.25}
+.fcard{display:flex;align-items:center;gap:10px;min-height:64px;border:1px solid var(--line);background:#fafbfc;border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;font-weight:700;font-size:14px;line-height:1.25}
 .fcard .ic{font-size:22px;flex:none}
 .fcard[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .swatches{display:flex;flex-wrap:wrap;gap:10px}
@@ -66,7 +64,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#1d1b18}
 .snd{font-size:13px}
 .pvlabel{font-size:13px;color:var(--muted);text-align:center}
-.out{background:var(--panel);border:2px solid var(--accent);border-radius:20px;padding:18px;margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.out{background:var(--panel);box-shadow:var(--shadow);border:2px solid var(--accent);border-radius:20px;padding:18px;margin-top:22px;display:flex;flex-direction:column;gap:12px}
 .out h2{margin:0;font:24px 'Lilita One',system-ui}
 .codebox{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .codebox code{flex:1 1 240px;min-width:0;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font:700 17px ui-monospace,SFMono-Regular,Consolas,monospace}
@@ -118,6 +116,8 @@ footer{margin-top:24px;font-size:13px;color:var(--muted)}
           <div class="file" id="bgFileRow" hidden><label><span data-t="upBg"></span><input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp"></label></div>
           <div><div class="lbl" data-t="mainCol"></div><div class="swatches" id="theme"></div></div>
           <div><div class="lbl" data-t="cardCol"></div><div class="swatches" id="card"></div></div>
+          <div><div class="lbl" data-t="tsL"></div><div class="chips" id="titleStyle"></div></div>
+          <div><div class="lbl" data-t="tcL"></div><div class="swatches" id="titleColor"></div></div>
           <button class="next" data-t="next"></button></div></section>
 
       <section class="sec" data-sec="qs"><button class="head" type="button"><span class="n">4</span><span class="tx"><b data-t="s4"></b><small id="sum-qs"></small></span><span class="pm">+</span></button>
@@ -161,7 +161,7 @@ const T = {
   how1:'Copy this code.',how2:'Paste it in your Fiverr order message.',how3:'Attach your logo (and your own images, if any) to the Fiverr order.',
   foot:'Sample images: simple drawn flags and your device’s emoji. No club crests or real faces are used as examples. · 3D: three.js (MIT) · Emoji: Twemoji (CC BY 4.0) · Flags: flag-icons (MIT)',
   bg:{solid:'Solid color',gradient:'Soft gradient',pattern:'Animated pattern',image:'Your image'},pat:{waves:'Waves',dots:'Dots',stripes:'Stripes',circles:'Circles',checker:'Checker',notebook:'Notebook',grid:'Grid paper',chalk:'Chalkboard',zigzag:'Zigzag',bubbles:'Bubbles',rays:'Rays',hex:'Hexagons',diamonds:'Diamonds'},
-  lp:{tl:'Top left',tr:'Top right',bl:'Bottom left',br:'Bottom right',top:'Top',bottom:'Bottom',left:'Left side (vertical)',right:'Right side (vertical)',sides:'Both sides (vertical)'},shp:'Logo shape',ls:{original:'Original',rounded:'Rounded square',circle:'Circle'},sndOff:'🔇 Sound off · tap to hear',sndOn:'🔊 Sound on',lm:{still:'Still',bounce:'Soft bounce',slide:'Slide in',fade:'Fade in/out',corners:'Corner to corner'},
+  lp:{tl:'Top left',tr:'Top right',bl:'Bottom left',br:'Bottom right',top:'Top',bottom:'Bottom',left:'Left side (vertical)',right:'Right side (vertical)',sides:'Both sides (vertical)'},shp:'Logo shape',tsL:'Title banner',ts:{white:'White banner',color:'Theme color banner',dark:'Dark banner',none:'No banner'},tcL:'Title color',ls:{rounded:'Rounded square',circle:'Circle'},sndOff:'🔇 Sound off · tap to hear',sndOn:'🔊 Sound on',lm:{still:'Still',bounce:'Soft bounce',slide:'Slide in',fade:'Fade in/out',corners:'Corner to corner'},
   vid:n=>n===1?'1 video':n+' videos',q:n=>n+' questions',noLogo:'no logo',withLogo:'with logo',noName:'no name yet',logo:'YOUR LOGO'},
  es:{durL:'Duración del vídeo',fit:(n,s)=>'unas {n} preguntas · el vídeo dura unos {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Toca una voz para escucharla.',voiceL:'Voz',woman:'Mujer',man:'Hombre',vst:{calm:'tranquila',young:'joven',bright:'alegre',friendly:'cercana',upbeat:'enérgica',deep:'grave'},h1:'Diseña tu vídeo de quiz',sub:'Elige cada parte, mira la vista previa en directo y copia tu código en el pedido de Fiverr. Aquí no se paga ni se contacta: todo se hace en Fiverr.',
   s1:'Tipo de quiz',s2:'Tu marca',s3:'Fondo y colores',s4:'Preguntas',s5:'¿Cuántos vídeos?',next:'Siguiente',toCode:'Ver mi código',
@@ -175,7 +175,7 @@ const T = {
   how1:'Copia este código.',how2:'Pégalo en el mensaje de tu pedido de Fiverr.',how3:'Adjunta tu logo (y tus imágenes, si las hay) en el pedido de Fiverr.',
   foot:'Imágenes de ejemplo: banderas dibujadas y los emojis de tu dispositivo. No usamos escudos de clubes ni caras reales como ejemplo. · 3D: three.js (MIT) · Emoji: Twemoji (CC BY 4.0) · Flags: flag-icons (MIT)',
   bg:{solid:'Color liso',gradient:'Degradado suave',pattern:'Fondo animado',image:'Tu imagen'},pat:{waves:'Ondas',dots:'Puntos',stripes:'Rayas',circles:'Círculos',checker:'Cuadros',notebook:'Cuaderno',grid:'Cuadrícula',chalk:'Pizarra',zigzag:'Zigzag',bubbles:'Burbujas',rays:'Rayos',hex:'Hexágonos',diamonds:'Rombos'},
-  lp:{tl:'Arriba izq.',tr:'Arriba der.',bl:'Abajo izq.',br:'Abajo der.',top:'Arriba',bottom:'Abajo',left:'Lateral izq. (vertical)',right:'Lateral der. (vertical)',sides:'Los dos laterales (vertical)'},shp:'Forma del logo',ls:{original:'Original',rounded:'Cuadrado redondeado',circle:'Redondo'},sndOff:'🔇 Sonido apagado · toca para oír',sndOn:'🔊 Sonido activado',lm:{still:'Quieto',bounce:'Rebote suave',slide:'Deslizar',fade:'Aparecer y desaparecer',corners:'De esquina en esquina'},
+  lp:{tl:'Arriba izq.',tr:'Arriba der.',bl:'Abajo izq.',br:'Abajo der.',top:'Arriba',bottom:'Abajo',left:'Lateral izq. (vertical)',right:'Lateral der. (vertical)',sides:'Los dos laterales (vertical)'},shp:'Forma del logo',tsL:'Cartel del título',ts:{white:'Cartel blanco',color:'Cartel del color del tema',dark:'Cartel oscuro',none:'Sin cartel'},tcL:'Color del título',ls:{rounded:'Cuadrado redondeado',circle:'Redondo'},sndOff:'🔇 Sonido apagado · toca para oír',sndOn:'🔊 Sonido activado',lm:{still:'Quieto',bounce:'Rebote suave',slide:'Deslizar',fade:'Aparecer y desaparecer',corners:'De esquina en esquina'},
   vid:n=>n===1?'1 vídeo':n+' vídeos',q:n=>n+' preguntas',noLogo:'sin logo',withLogo:'con logo',noName:'sin nombre aún',logo:'TU LOGO'},
  fr:{durL:'Durée de la vidéo',fit:(n,s)=>'environ {n} questions · la vidéo dure environ {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Touche une voix pour l’écouter.',voiceL:'Voix',woman:'Femme',man:'Homme',vst:{calm:'calme',young:'jeune',bright:'joyeuse',friendly:'chaleureuse',upbeat:'énergique',deep:'grave'},h1:'Crée ta vidéo quiz',sub:'Choisis chaque partie, regarde l’aperçu en direct puis copie ton code dans ta commande Fiverr. Aucun paiement ni contact ici : tout se passe sur Fiverr.',
   s1:'Type de quiz',s2:'Ta marque',s3:'Fond et couleurs',s4:'Questions',s5:'Combien de vidéos ?',next:'Suivant',toCode:'Voir mon code',
@@ -189,7 +189,7 @@ const T = {
   how1:'Copie ce code.',how2:'Colle-le dans le message de ta commande Fiverr.',how3:'Joins ton logo (et tes images, s’il y en a) à la commande Fiverr.',
   foot:'Images d’exemple : drapeaux dessinés et emoji de ton appareil. Aucun logo de club ni visage réel en exemple. · 3D: three.js (MIT) · Emoji: Twemoji (CC BY 4.0) · Flags: flag-icons (MIT)',
   bg:{solid:'Couleur unie',gradient:'Dégradé doux',pattern:'Motif animé',image:'Ton image'},pat:{waves:'Vagues',dots:'Points',stripes:'Rayures',circles:'Cercles',checker:'Damier',notebook:'Cahier',grid:'Quadrillage',chalk:'Tableau noir',zigzag:'Zigzag',bubbles:'Bulles',rays:'Rayons',hex:'Hexagones',diamonds:'Losanges'},
-  lp:{tl:'Haut gauche',tr:'Haut droite',bl:'Bas gauche',br:'Bas droite',top:'Haut',bottom:'Bas',left:'Côté gauche (vertical)',right:'Côté droit (vertical)',sides:'Les deux côtés (vertical)'},shp:'Forme du logo',ls:{original:'Original',rounded:'Carré arrondi',circle:'Rond'},sndOff:'🔇 Son coupé · touche pour écouter',sndOn:'🔊 Son activé',lm:{still:'Fixe',bounce:'Rebond doux',slide:'Glisser',fade:'Apparaître/disparaître',corners:'De coin en coin'},
+  lp:{tl:'Haut gauche',tr:'Haut droite',bl:'Bas gauche',br:'Bas droite',top:'Haut',bottom:'Bas',left:'Côté gauche (vertical)',right:'Côté droit (vertical)',sides:'Les deux côtés (vertical)'},shp:'Forme du logo',tsL:'Bandeau du titre',ts:{white:'Bandeau blanc',color:'Bandeau couleur du thème',dark:'Bandeau sombre',none:'Sans bandeau'},tcL:'Couleur du titre',ls:{rounded:'Carré arrondi',circle:'Rond'},sndOff:'🔇 Son coupé · touche pour écouter',sndOn:'🔊 Son activé',lm:{still:'Fixe',bounce:'Rebond doux',slide:'Glisser',fade:'Apparaître/disparaître',corners:'De coin en coin'},
   vid:n=>n===1?'1 vidéo':n+' vidéos',q:n=>n+' questions',noLogo:'sans logo',withLogo:'avec logo',noName:'pas encore de nom',logo:'TON LOGO'},
  de:{durL:'Videolänge',fit:(n,s)=>'etwa {n} Fragen · das Video dauert etwa {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Tippe auf eine Stimme, um sie zu hören.',voiceL:'Stimme',woman:'Frau',man:'Mann',vst:{calm:'ruhig',young:'jung',bright:'fröhlich',friendly:'freundlich',upbeat:'energisch',deep:'tief'},h1:'Gestalte dein Quiz-Video',sub:'Wähle jeden Teil, sieh dir die Live-Vorschau an und kopiere deinen Code in deine Fiverr-Bestellung. Keine Zahlung und kein Kontakt hier: alles läuft über Fiverr.',
   s1:'Quiz-Art',s2:'Deine Marke',s3:'Hintergrund und Farben',s4:'Fragen',s5:'Wie viele Videos?',next:'Weiter',toCode:'Meinen Code zeigen',
@@ -203,7 +203,7 @@ const T = {
   how1:'Kopiere diesen Code.',how2:'Füge ihn in die Nachricht deiner Fiverr-Bestellung ein.',how3:'Hänge dein Logo (und eigene Bilder, falls vorhanden) an die Fiverr-Bestellung an.',
   foot:'Beispielbilder: einfach gezeichnete Flaggen und die Emojis deines Geräts. Keine Vereinswappen oder echten Gesichter als Beispiel. · 3D: three.js (MIT) · Emoji: Twemoji (CC BY 4.0) · Flags: flag-icons (MIT)',
   bg:{solid:'Einfarbig',gradient:'Sanfter Verlauf',pattern:'Animiertes Muster',image:'Dein Bild'},pat:{waves:'Wellen',dots:'Punkte',stripes:'Streifen',circles:'Kreise',checker:'Karo',notebook:'Heft',grid:'Karopapier',chalk:'Tafel',zigzag:'Zickzack',bubbles:'Blasen',rays:'Strahlen',hex:'Sechsecke',diamonds:'Rauten'},
-  lp:{tl:'Oben links',tr:'Oben rechts',bl:'Unten links',br:'Unten rechts',top:'Oben',bottom:'Unten',left:'Linke Seite (senkrecht)',right:'Rechte Seite (senkrecht)',sides:'Beide Seiten (senkrecht)'},shp:'Logo-Form',ls:{original:'Original',rounded:'Abgerundetes Quadrat',circle:'Kreis'},sndOff:'🔇 Ton aus · tippen zum Hören',sndOn:'🔊 Ton an',lm:{still:'Fest',bounce:'Sanft hüpfen',slide:'Hereingleiten',fade:'Ein-/Ausblenden',corners:'Von Ecke zu Ecke'},
+  lp:{tl:'Oben links',tr:'Oben rechts',bl:'Unten links',br:'Unten rechts',top:'Oben',bottom:'Unten',left:'Linke Seite (senkrecht)',right:'Rechte Seite (senkrecht)',sides:'Beide Seiten (senkrecht)'},shp:'Logo-Form',tsL:'Titel-Banner',ts:{white:'Weißes Banner',color:'Banner in Themenfarbe',dark:'Dunkles Banner',none:'Kein Banner'},tcL:'Titelfarbe',ls:{rounded:'Abgerundetes Quadrat',circle:'Kreis'},sndOff:'🔇 Ton aus · tippen zum Hören',sndOn:'🔊 Ton an',lm:{still:'Fest',bounce:'Sanft hüpfen',slide:'Hereingleiten',fade:'Ein-/Ausblenden',corners:'Von Ecke zu Ecke'},
   vid:n=>n===1?'1 Video':n+' Videos',q:n=>n+' Fragen',noLogo:'ohne Logo',withLogo:'mit Logo',noName:'noch kein Name',logo:'DEIN LOGO'},
  pt:{durL:'Duração do vídeo',fit:(n,s)=>'cerca de {n} perguntas · o vídeo dura cerca de {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Toque numa voz para ouvir.',voiceL:'Voz',woman:'Mulher',man:'Homem',vst:{calm:'calma',young:'jovem',bright:'alegre',friendly:'amigável',upbeat:'enérgica',deep:'grave'},h1:'Crie seu vídeo de quiz',sub:'Escolha cada parte, veja a prévia ao vivo e copie seu código no pedido do Fiverr. Nada de pagamento ou contato aqui: tudo acontece no Fiverr.',
   s1:'Tipo de quiz',s2:'Sua marca',s3:'Fundo e cores',s4:'Perguntas',s5:'Quantos vídeos?',next:'Próximo',toCode:'Ver meu código',
@@ -217,7 +217,7 @@ const T = {
   how1:'Copie este código.',how2:'Cole na mensagem do seu pedido do Fiverr.',how3:'Anexe seu logo (e suas imagens, se houver) ao pedido do Fiverr.',
   foot:'Imagens de exemplo: bandeiras desenhadas e os emojis do seu aparelho. Não usamos escudos de clubes nem rostos reais como exemplo. · 3D: three.js (MIT) · Emoji: Twemoji (CC BY 4.0) · Flags: flag-icons (MIT)',
   bg:{solid:'Cor sólida',gradient:'Degradê suave',pattern:'Padrão animado',image:'Sua imagem'},pat:{waves:'Ondas',dots:'Pontos',stripes:'Listras',circles:'Círculos',checker:'Xadrez',notebook:'Caderno',grid:'Quadriculado',chalk:'Quadro-negro',zigzag:'Zigue-zague',bubbles:'Bolhas',rays:'Raios',hex:'Hexágonos',diamonds:'Losangos'},
-  lp:{tl:'Topo esq.',tr:'Topo dir.',bl:'Baixo esq.',br:'Baixo dir.',top:'Topo',bottom:'Embaixo',left:'Lateral esq. (vertical)',right:'Lateral dir. (vertical)',sides:'Os dois lados (vertical)'},shp:'Formato do logo',ls:{original:'Original',rounded:'Quadrado arredondado',circle:'Redondo'},sndOff:'🔇 Som desligado · toque para ouvir',sndOn:'🔊 Som ligado',lm:{still:'Parado',bounce:'Pulo suave',slide:'Deslizar',fade:'Aparecer e sumir',corners:'De canto a canto'},
+  lp:{tl:'Topo esq.',tr:'Topo dir.',bl:'Baixo esq.',br:'Baixo dir.',top:'Topo',bottom:'Embaixo',left:'Lateral esq. (vertical)',right:'Lateral dir. (vertical)',sides:'Os dois lados (vertical)'},shp:'Formato do logo',tsL:'Faixa do título',ts:{white:'Faixa branca',color:'Faixa na cor do tema',dark:'Faixa escura',none:'Sem faixa'},tcL:'Cor do título',ls:{rounded:'Quadrado arredondado',circle:'Redondo'},sndOff:'🔇 Som desligado · toque para ouvir',sndOn:'🔊 Som ligado',lm:{still:'Parado',bounce:'Pulo suave',slide:'Deslizar',fade:'Aparecer e sumir',corners:'De canto a canto'},
   vid:n=>n===1?'1 vídeo':n+' vídeos',q:n=>n+' perguntas',noLogo:'sem logo',withLogo:'com logo',noName:'ainda sem nome',logo:'SEU LOGO'},
  it:{durL:'Durata del video',fit:(n,s)=>'circa {n} domande · il video dura circa {s} s'.replace('{n}',n).replace('{s}',s),voiceN:'🔊 Tocca una voce per ascoltarla.',voiceL:'Voce',woman:'Donna',man:'Uomo',vst:{calm:'calma',young:'giovane',bright:'allegra',friendly:'cordiale',upbeat:'energica',deep:'profonda'},h1:'Crea il tuo video quiz',sub:'Scegli ogni parte, guarda l’anteprima dal vivo e copia il tuo codice nell’ordine Fiverr. Niente pagamenti o contatti qui: tutto avviene su Fiverr.',
   s1:'Tipo di quiz',s2:'Il tuo marchio',s3:'Sfondo e colori',s4:'Domande',s5:'Quanti video?',next:'Avanti',toCode:'Vedi il mio codice',
@@ -231,12 +231,12 @@ const T = {
   how1:'Copia questo codice.',how2:'Incollalo nel messaggio del tuo ordine Fiverr.',how3:'Allega il tuo logo (e le tue immagini, se ci sono) all’ordine Fiverr.',
   foot:'Immagini di esempio: bandiere disegnate e le emoji del tuo dispositivo. Nessuno stemma di club né volti reali come esempio. · 3D: three.js (MIT) · Emoji: Twemoji (CC BY 4.0) · Flags: flag-icons (MIT)',
   bg:{solid:'Tinta unita',gradient:'Sfumatura morbida',pattern:'Motivo animato',image:'La tua immagine'},pat:{waves:'Onde',dots:'Puntini',stripes:'Righe',circles:'Cerchi',checker:'Scacchi',notebook:'Quaderno',grid:'Quadretti',chalk:'Lavagna',zigzag:'Zigzag',bubbles:'Bolle',rays:'Raggi',hex:'Esagoni',diamonds:'Rombi'},
-  lp:{tl:'In alto a sin.',tr:'In alto a des.',bl:'In basso a sin.',br:'In basso a des.',top:'In alto',bottom:'In basso',left:'Lato sinistro (verticale)',right:'Lato destro (verticale)',sides:'Entrambi i lati (verticale)'},shp:'Forma del logo',ls:{original:'Originale',rounded:'Quadrato arrotondato',circle:'Rotondo'},sndOff:'🔇 Audio spento · tocca per sentire',sndOn:'🔊 Audio attivo',lm:{still:'Fermo',bounce:'Rimbalzo',slide:'Scorrere',fade:'Appare/scompare',corners:'Da angolo ad angolo'},
+  lp:{tl:'In alto a sin.',tr:'In alto a des.',bl:'In basso a sin.',br:'In basso a des.',top:'In alto',bottom:'In basso',left:'Lato sinistro (verticale)',right:'Lato destro (verticale)',sides:'Entrambi i lati (verticale)'},shp:'Forma del logo',tsL:'Banner del titolo',ts:{white:'Banner bianco',color:'Banner colore del tema',dark:'Banner scuro',none:'Senza banner'},tcL:'Colore del titolo',ls:{rounded:'Quadrato arrotondato',circle:'Rotondo'},sndOff:'🔇 Audio spento · tocca per sentire',sndOn:'🔊 Audio attivo',lm:{still:'Fermo',bounce:'Rimbalzo',slide:'Scorrere',fade:'Appare/scompare',corners:'Da angolo ad angolo'},
   vid:n=>n===1?'1 video':n+' video',q:n=>n+' domande',noLogo:'senza logo',withLogo:'con logo',noName:'ancora senza nome',logo:'IL TUO LOGO'}
 };
 const GROUPS = ['classic', 'geo', 'words', 'puzzle', 'own'];
 let ui = 'en';
-const st = {fmt:0,theme:0,card:0,bgType:2,pattern:0,logoPos:1,logoMotion:0,lang:0,dur:6,secs:2,pkg:0,hasLogo:0,voice:0,logoShape:0,name:''};
+const st = {fmt:0,theme:0,card:0,bgType:2,pattern:0,logoPos:1,logoMotion:0,lang:0,dur:6,secs:2,pkg:0,hasLogo:0,voice:0,logoShape:0,titleStyle:0,titleColor:0,name:''};
 let logoURL = null, bgURL = null, openSec = 'type';
 try { const u = localStorage.getItem('qzUi'); if (u && T[u]) ui = u; else { const n = (navigator.language || 'en').slice(0, 2); if (T[n]) ui = n; } } catch (e) {}
 const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -268,6 +268,8 @@ function renderForm() {
   document.getElementById('ownNote').hidden = !QZ.formats[st.fmt].own;
   chips('logoPos', QZ.logoPos, 'logoPos', p => t.lp[p]);
   chips('logoShape', QZ.logoShape, 'logoShape', m => t.ls[m]);
+  chips('titleStyle', QZ.titleStyle, 'titleStyle', m => t.ts[m]);
+  swatches('titleColor', QZ.titleColors, 'titleColor', c => c);
   chips('logoMotion', QZ.logoMotion, 'logoMotion', m => t.lm[m]);
   document.getElementById('sndBtn').textContent = sndOn ? t.sndOn : t.sndOff; document.getElementById('sndBtn').setAttribute('aria-pressed', sndOn);
   chips('bgType', QZ.bgTypes, 'bgType', b => t.bg[b]);
@@ -301,7 +303,7 @@ let sndOn = false, AC = null, SFX = {}, tickSrc = null;
 async function sndInit() { if (AC) return; AC = new (window.AudioContext || window.webkitAudioContext)();
   await Promise.all(['pop', 'soplido2', 'tictac'].map(async n => { try { SFX[n] = await AC.decodeAudioData(await (await fetch('motor/sfx/' + n + '.mp3')).arrayBuffer()); } catch (e) {} })); }
 function sfxPlay(n, g, loop) { if (!sndOn || !AC || !SFX[n]) return null; const s = AC.createBufferSource(), v = AC.createGain(); s.buffer = SFX[n]; s.loop = !!loop; v.gain.value = g; s.connect(v).connect(AC.destination); s.start(); return s; }
-function sfxTick(on) { if (tickSrc) { try { tickSrc.stop(); } catch (e) {} tickSrc = null; } if (on) tickSrc = sfxPlay('tictac', .35, true); }
+function sfxTick(on) { if (tickSrc) { try { tickSrc.stop(); } catch (e) {} tickSrc = null; } if (on) tickSrc = sfxPlay('tictac', .14, true); }
 window.addEventListener('message', e => { const m = e.data; if (e.origin !== location.origin || !m || !m.sfx) return;
   if (m.sfx === 'tick') sfxTick(m.on); else sfxPlay(m.sfx === 'whoosh' ? 'soplido2' : 'pop', m.g || .5); });
 document.getElementById('sndBtn').onclick = async () => { sndOn = !sndOn; if (sndOn) { await sndInit(); if (AC.state === 'suspended') await AC.resume(); } else sfxTick(false); renderForm(); };
@@ -313,7 +315,7 @@ function renderPreview() {
   const P = {f: QZ.formats[st.fmt].id, lang: qlang, secs: QZ.secs[st.secs], nq: qzFit(QZ.formats[st.fmt].id, QZ.durs[st.dur], QZ.secs[st.secs]).n,
     pal: bt === 'solid' ? [th.c, th.c] : [th.c, th.d], fondo: bt === 'pattern' ? QZ.patterns[st.pattern] : bt,
     frame: QZ.cards[st.card].bg, brand: '@' + ((st.name.trim() || 'YOURCHANNEL').toUpperCase().replace(/\s+/g, '')),
-    logo: logoURL, bgImg: bgURL, lp: QZ.logoPos[st.logoPos], lm: QZ.logoMotion[st.logoMotion], ls: QZ.logoShape[st.logoShape], logoTxt: 'LOGO', q: matchMedia('(max-width:860px)').matches ? .34 : .5};
+    logo: logoURL, bgImg: bgURL, lp: QZ.logoPos[st.logoPos], lm: QZ.logoMotion[st.logoMotion], ls: QZ.logoShape[st.logoShape], ts: QZ.titleStyle[st.titleStyle], tc: QZ.titleColors[st.titleColor], logoTxt: 'LOGO', q: matchMedia('(max-width:860px)').matches ? .34 : .5};
   const key = JSON.stringify(P); if (key === pvKey) return; pvKey = key;
   clearTimeout(pvTimer);
   pvTimer = setTimeout(() => { sfxTick(false); document.getElementById('pvFrame').src = 'motor/index.html?v=' + (++pvN) + '#' + encodeURIComponent(key); }, 250);
