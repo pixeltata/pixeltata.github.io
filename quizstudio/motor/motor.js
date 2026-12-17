@@ -252,7 +252,7 @@ function apply(t) {
   bgMove(t); let barP = null;
   const R = J.rounds; let ri = R.findIndex((r, i) => t >= r.t0 && (i === R.length - 1 || t < R[i + 1].t0));
   const inEnd = t >= J.end.t0;
-  title.scale.setScalar((WIDE ? .8 : 1) * eb(t / .45) * (inEnd ? 1 - eo((t - J.end.t0) / .3) : 1) + 1e-4); title.rotation.z = .02 * Math.sin(t * 1.3);
+  title.scale.setScalar((WIDE ? .8 : ['top', 'tl', 'tr'].includes(LP) || LM === 'corners' ? .85 : 1) * eb(t / .45) * (inEnd ? 1 - eo((t - J.end.t0) / .3) : 1) + 1e-4); title.rotation.z = .02 * Math.sin(t * 1.3);
   NAMES.forEach(n => n.visible = false); OPTS.flat().forEach(m => m.visible = false); stageM.visible = false; counter.visible = false;
   endA.visible = endB.visible = inEnd;
   if (inEnd) { const u = t - J.end.t0; endA.scale.setScalar(eb(u / .45) + 1e-4); endB.scale.setScalar(eb((u - .3) / .45) + 1e-4); endA.rotation.z = .03 * Math.sin(t * 2);
@@ -303,7 +303,8 @@ function logoTex() { return tex(400, 400, (g, w, h) => {
     shape(6); g.lineWidth = 12; g.strokeStyle = 'rgba(255,255,255,.9)'; g.stroke(); return; }
   shape(14); g.fillStyle = 'rgba(0,0,0,.25)'; g.fill(); g.setLineDash([28, 20]); g.lineWidth = 14; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
   g.fillStyle = '#fff'; g.font = F(78); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(P.logoTxt || 'LOGO', w / 2, h / 2 + 4); }); }
-const CORNERS = {tl: [-3.3, 6.7], tr: [3.3, 6.7], bl: [-3.3, -6.65], br: [3.3, -6.65], top: [0, 6.75], bottom: [0, -6.65]};
+const CORNERS = {tl: [-3.52, 6.86], tr: [3.52, 6.86], bl: [-3.3, -6.65], br: [3.3, -6.65], top: [0, 6.92], bottom: [0, -6.65]};
+if (LP === 'top' && !WIDE) { title.position.y -= .35; }
 const logoM = planeOf(logoTex(), .95, .95); logoM.position.z = 4; scene.add(logoM); logoM.visible = !VERT;
 const sideT = tex(1800, 220, (g, w, h) => { g.fillStyle = 'rgba(255,255,255,.62)'; let s = 150; g.font = F(s); while (g.measureText(NAME).width > w - 40) { s -= 8; g.font = F(s); }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(NAME.toUpperCase(), w / 2, h / 2 + 6); });
@@ -313,6 +314,8 @@ if (['right', 'sides'].includes(LP)) { const m = planeOf(sideT, 7.0, .85); m.rot
 SIDES.forEach(m => scene.add(m));
 if (VERT) OPTS.flat().forEach(m => m.scale.x = .9);
 function moveLogo(t) {
+  if (LP === 'top') logoM.scale.setScalar(.72); else if (['tl', 'tr'].includes(LP) || LM === 'corners') logoM.scale.setScalar(.8);
+  if (SIDES.length) { card.scale.x *= .86; if (typeof cardShadow !== 'undefined') cardShadow.scale.x *= .86; }   // deja sitio al nombre en vertical
   const fade = (k) => { logoM.material.opacity = k; SIDES.forEach(m => m.material.opacity = k); };
   let [x, y] = CORNERS[LP] || [0, 0]; let k = 1, dx = 0, dy = 0;
   if (LM === 'bounce') dy = .22 * Math.abs(Math.sin(t * 3));
