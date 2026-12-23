@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Notiko · La compra en familia</title>
+<meta name="description" content="Entra en la lista de la compra compartida.">
+<meta property="og:title" content="Notiko · La compra en familia">
+<meta property="og:description" content="Entra en la lista de la compra compartida.">
+<meta property="og:image" content="https://pixeltata.github.io/notiko/compra/logo.png">
+<link rel="icon" href="logo.png">
+<style>
+@font-face{font-family:Lilita;src:url(lilita.ttf);font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#1d4fc4;color:#14161c;font:700 17px/1.45 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
+main{width:100%;max-width:400px;background:#fff;border:3px solid #14161c;border-radius:28px;box-shadow:0 7px 0 #14161c;padding:26px 20px;text-align:center}
+img{width:84px;height:84px;border-radius:24px}
+h1{font:400 28px/1.15 Lilita,system-ui,sans-serif;margin:12px 0 8px}
+p{margin:0 0 16px;color:#4b5268}
+.codigo{font:400 30px/1 Lilita,monospace;letter-spacing:2px;color:#1d4fc4;margin:0 0 20px;user-select:all}
+a{display:block;font:400 21px/1.2 Lilita,system-ui,sans-serif;text-decoration:none;border:3px solid #14161c;border-radius:20px;box-shadow:0 5px 0 #14161c;padding:15px;margin-bottom:18px}
+a:active{transform:translateY(4px);box-shadow:0 1px 0 #14161c}
+.abrir{background:#23823f;color:#fff}
+.bajar{background:#ffd23f;color:#14161c}
+small{display:block;color:#4b5268;font-size:15px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<img src="logo.png" alt="Notiko">
+<h1 id="t"></h1>
+<p id="p"></p>
+<div class="codigo" id="c" dir="ltr" hidden></div>
+<a class="abrir" id="a" hidden></a>
+<a class="bajar" id="b"></a>
+<small id="n"></small>
+</main>
+<script>
+var T={
+es:["La compra en familia","Te han invitado a una lista de la compra.","Abrir en Notiko","Descargar Notiko","¿Acabas de descargarla? Vuelve aquí y toca «Abrir en Notiko».","A este enlace le falta el código. Pide que te lo manden otra vez.","Notiko es para móviles Android. Abre este enlace en tu móvil Android."],
+fr:["Les courses en famille","On t’invite à une liste de courses.","Ouvrir dans Notiko","Télécharger Notiko","Tu viens de la télécharger ? Reviens ici et touche « Ouvrir dans Notiko ».","Il manque le code dans ce lien. Demande qu’on te le renvoie.","Notiko est pour les téléphones Android. Ouvre ce lien sur ton téléphone Android."],
+en:["Family shopping list","You’ve been invited to a shopping list.","Open in Notiko","Download Notiko","Just downloaded it? Come back here and tap “Open in Notiko”.","This link is missing its code. Ask for it to be sent again.","Notiko is for Android phones. Open this link on your Android phone."],
+ar:["قائمة تسوق العائلة","تمت دعوتك إلى قائمة تسوق.","فتح في Notiko","تنزيل Notiko","هل نزّلته للتو؟ ارجع إلى هنا واضغط على «فتح في Notiko».","هذا الرابط ينقصه الرمز. اطلب إرساله مرة أخرى.","Notiko مخصص لهواتف أندرويد. افتح هذا الرابط على هاتفك."],
+pt:["Compras em família","Você foi convidado para uma lista de compras.","Abrir no Notiko","Baixar o Notiko","Acabou de baixar? Volte aqui e toque em “Abrir no Notiko”.","Falta o código neste link. Peça para enviarem de novo.","O Notiko é para celulares Android. Abra este link no seu celular Android."],
+de:["Einkaufen mit der Familie","Du wurdest zu einer Einkaufsliste eingeladen.","In Notiko öffnen","Notiko herunterladen","Gerade heruntergeladen? Komm hierher zurück und tippe auf „In Notiko öffnen“.","In diesem Link fehlt der Code. Lass ihn dir noch einmal schicken.","Notiko ist für Android-Handys. Öffne diesen Link auf deinem Android-Handy."],
+it:["La spesa in famiglia","Ti hanno invitato a una lista della spesa.","Apri in Notiko","Scarica Notiko","L’hai appena scaricata? Torna qui e tocca «Apri in Notiko».","In questo link manca il codice. Chiedi di rimandartelo.","Notiko è per telefoni Android. Apri questo link sul tuo telefono Android."],
+tr:["Aile alışveriş listesi","Bir alışveriş listesine davet edildin.","Notiko’da aç","Notiko’yu indir","Yeni mi indirdin? Buraya dön ve “Notiko’da aç”a dokun.","Bu bağlantıda kod eksik. Tekrar gönderilmesini iste.","Notiko, Android telefonlar içindir. Bu bağlantıyı Android telefonunda aç."],
+id:["Belanja sekeluarga","Kamu diundang ke daftar belanja.","Buka di Notiko","Unduh Notiko","Baru mengunduhnya? Kembali ke sini dan ketuk “Buka di Notiko”.","Kode pada tautan ini tidak ada. Minta dikirim lagi.","Notiko untuk ponsel Android. Buka tautan ini di ponsel Android-mu."]};
+var l=(navigator.language||"en").slice(0,2).toLowerCase(),x=T[l]||T.en;
+var $=function(i){return document.getElementById(i)};
+var tienda="https://play.google.com/store/apps/details?id=com.pixeltata.notiko";
+function pinta(){
+  document.documentElement.lang=T[l]?l:"en";
+  document.documentElement.dir=l=="ar"?"rtl":"ltr";
+  // El código va detrás de #, así que no sale del móvil. Solo se acepta si tiene la forma de un código.
+  var m=/^#([A-HJ-NP-Z2-9]{5})-?([A-HJ-NP-Z2-9]{5})$/.exec(location.hash.toUpperCase());
+  var android=/android/i.test(navigator.userAgent);
+  $("t").textContent=x[0];$("p").textContent=m?x[1]:x[5];$("b").textContent=x[3];$("b").href=tienda;
+  $("n").textContent=android?(m?x[4]:""):x[6];
+  $("c").hidden=!m;$("a").hidden=!(m&&android);
+  if(m){
+    var c=m[1]+"-"+m[2];
+    $("c").textContent=c;$("a").textContent=x[2];
+    $("a").href="intent://compra/"+c+"#Intent;scheme=notiko;S.browser_fallback_url="+encodeURIComponent(tienda)+";end";
+  }
+}
+pinta();addEventListener("hashchange",pinta);
+</script>
+</body>
+</html>
